@@ -4,7 +4,7 @@ This document defines how Personal AI Library versions are identified, checked, 
 
 ## Current development version
 
-The repository's `VERSION` file contains the current collection version. At the moment it is `0.1.0`.
+The repository's `VERSION` file contains the current collection version.
 
 This is a development version marker, not a claim that a GitHub Release has been published. A version becomes a published release only after a matching Git tag and GitHub Release are created.
 
@@ -12,7 +12,7 @@ This is a development version marker, not a claim that a GitHub Release has been
 
 Use Semantic Versioning: `MAJOR.MINOR.PATCH`.
 
-- **PATCH** — compatible corrections: wording, broken links, small fixes that do not change a Skill's intended workflow or installation behavior.
+- **PATCH** — compatible corrections: wording, broken links, small fixes and optional documentation or feedback guidance that do not change a Skill's intended workflow or installation behavior.
 - **MINOR** — new Skills, retired Skills, or backward-compatible workflow improvements.
 - **MAJOR** — incompatible changes to installation paths, installer behavior, repository layout, licensing, or established Skill contracts.
 
