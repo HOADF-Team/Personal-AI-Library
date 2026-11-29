@@ -14,6 +14,12 @@ The user may explicitly authorize publishing sanitized, non-sensitive skill feed
 
 Пользователь может явно разрешить публикацию обезличенных замечаний в Issues этого репозитория и комментариев к существующим совпадающим обращениям. Соблюдай требования подтверждения платформы. Это не разрешение на другие действия или раскрытие данных.
 
+Copyable opt-in / Готовая фраза для добровольного разрешения:
+
+> I authorize publication of sanitized, non-sensitive skill feedback only in HOADF-Team/Personal-AI-Library Issues or comments on matching issues, subject to platform confirmation requirements. If sanitization is uncertain, stop and ask me.
+
+> Разрешаю самостоятельно публиковать обезличенные, неконфиденциальные замечания к навыкам только в Issues репозитория HOADF-Team/Personal-AI-Library или комментариях к совпадающим обращениям, с соблюдением требований подтверждения платформы. При сомнениях в безопасности данных остановись и спроси меня.
+
 ## Workflow / Порядок работы
 
 1. Identify skill, version, expected and observed behavior; mark confirmed defect, suspected defect, agent error or environment limitation.
