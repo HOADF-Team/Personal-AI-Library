@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — development
+
+- Add seven connector workflow skills and bilingual catalog entries.
+- Preserve existing skill manifests. Live service verification is separate from structural CI; Supabase is not yet verified.
+
+
 ## 0.1.1 — development
 
 - Added bilingual project instructions, opt-in skill feedback workflow, contribution guidance and an issue template. No telemetry or installer changes.
