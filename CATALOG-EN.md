@@ -1,6 +1,6 @@
 # Skills Catalog
 
-**Current collection: 25 skills**
+**Current collection: 32 skills**
 
 Status meanings:
 - **Ready** — the skill has been created and its structure has been validated.
@@ -62,10 +62,22 @@ Status meanings:
 | google-sheets | Google Sheets and Apps Script; batch processing and triggers | Ready |
 | documents-office | Word, PDF, Excel, and presentations; file review workflow | Ready |
 
+## Connectors
+
+| Skill | Purpose | Status |
+|---|---|---|
+| connector-management | Permissions and operation verification | External integration required |
+| github-connector | Branches, code, PRs and CI | External integration required |
+| huggingface-connector | Hub and Spaces | External integration required |
+| supabase-connector | SQL, RLS and journals | External integration required |
+| google-calendar-connector | Calendars and events | External integration required |
+| canva-connector | Design and export | External integration required |
+| chatgpt-space-connector | Pages and documentation | External integration required |
+
 ## Adding new skills
 
 Do not add skills just to increase the count. First verify that a proposed skill solves a distinct task better than the existing instructions. Do not copy third-party skills without reviewing their licenses, resources, scripts, and dependencies.
 
-The current collection contains 25 ready skills. Sources and selection notes are documented in `SOURCES.md`.
+The current collection contains 32 skills (25 ready, 7 requiring external integration). Sources and selection notes are documented in `SOURCES.md`.
 
 [Back to README](README.md)
