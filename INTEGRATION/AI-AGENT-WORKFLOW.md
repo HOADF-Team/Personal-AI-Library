@@ -32,6 +32,8 @@ Keep these responsibilities separate. Do not copy full tool records into Skills 
 
 ### Step C — discover and assess tools
 
+For hosted connectors, first use [connector-management](../skills/connector-management/SKILL.md) and the relevant connector Skill. Discover the active runtime tools directly; no local installation or Toolbox tool record is required solely because a connector Skill exists. The Toolbox map may lag a Skills release; absence of a hosted connector mapping does not prove unavailability.
+
 1. Search `AI-Toolbox/CATALOG/tools.json` and existing `TOOLS/**/TOOL.md` records before searching the web or proposing a new dependency.
 2. Read the full record for each plausible tool. Check its current status, version/pinning guidance, operating-system support, license, dependencies, permissions, network requirements, cost, installation effects and limitations.
 3. Follow [AI-Toolbox environment discovery](https://github.com/HOADF-Team/AI-Toolbox/blob/main/TESTS/ENVIRONMENT-DISCOVERY.md) in the target environment when available. Prefer non-mutating discovery first, but remember that its version/help probes execute detected binaries from `PATH`; use only a trusted environment and trusted `PATH`.

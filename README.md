@@ -4,7 +4,7 @@
 
 Personal AI Library helps an AI coding agent move from a broad request to a structured workflow: investigation, code review, debugging, development, deployment, research, or document preparation. Instead of rebuilding the same process for every project, the agent can select a relevant skill and load its supporting references when needed.
 
-> **Current collection:** 25 skills. **Development version:** `0.1.1` (latest published release: `v0.1.0`). The collection is actively maintained. A documented workflow is not a guarantee that it has been tested in every project, environment, or service configuration.
+> **Current collection:** 32 skills. **Development version:** `0.2.0-dev` (latest published release: `v0.1.0`). The collection is actively maintained. A documented workflow is not a guarantee that it has been tested in every project, environment, or service configuration.
 
 **Languages:** [English](#english) | [Русский](#русский)
 
@@ -24,7 +24,7 @@ Supporting references are loaded only when relevant. This keeps the initial inst
 
 ### Skill areas
 
-The current collection contains 25 skills across six areas:
+The current collection contains 32 skills across seven areas (including connector workflows; live access requires separate permissions):
 
 | Area | Examples of covered tasks |
 |---|---|
@@ -34,6 +34,7 @@ The current collection contains 25 skills across six areas:
 | **Business and marketing** | Product positioning, marketing copy, SEO audits, Kwork order workflows, fact-checking and source verification |
 | **Images and marketplaces** | Product photo processing, marketplace listing images and listing preparation |
 | **Spreadsheets and documents** | Google Sheets, Apps Script, Word, PDF, Excel, and presentations |
+| **Connectors** | GitHub, Hugging Face, Supabase, Google Calendar, Canva, ChatGPT Space and shared connector management |
 
 Browse the complete list and each skill's purpose: [English skill catalog](CATALOG-EN.md) · [Русский каталог](CATALOG.md).
 
@@ -168,7 +169,7 @@ Read the license files for the exact scope and conditions. Third-party materials
 
 Она помогает ИИ-агенту переходить от общей задачи к конкретному порядку действий: исследованию, аудиту кода, отладке, разработке, развёртыванию, анализу информации или подготовке документов. Вместо того чтобы каждый раз собирать процесс с нуля, агент выбирает подходящий навык и при необходимости читает дополнительные материалы.
 
-> **Текущая коллекция:** 25 навыков. **Версия разработки:** `0.1.1` (последний опубликованный релиз: `v0.1.0`). Библиотека развивается. Наличие инструкции не означает, что описанный процесс проверен на всех проектах, системах и конфигурациях сервисов.
+> **Текущая коллекция:** 32 навыка. **Версия разработки:** `0.2.0-dev` (последний опубликованный релиз: `v0.1.0`). Библиотека развивается. Наличие инструкции не означает, что описанный процесс проверен на всех проектах, системах и конфигурациях сервисов.
 
 ### Что входит в библиотеку
 
@@ -182,7 +183,7 @@ Read the license files for the exact scope and conditions. Third-party materials
 
 ### Направления библиотеки
 
-Сейчас в библиотеке 25 навыков по шести направлениям:
+Сейчас в библиотеке 32 навыка по семи направлениям (включая коннекторы; живой доступ требует отдельных разрешений):
 
 | Направление | Примеры задач |
 |---|---|
@@ -192,6 +193,7 @@ Read the license files for the exact scope and conditions. Third-party materials
 | **Бизнес и маркетинг** | Позиционирование продукта, рекламные тексты, SEO-аудит, работа с заказами Kwork, проверка фактов и источников |
 | **Изображения и маркетплейсы** | Обработка фотографий товаров, подготовка изображений и карточек объявлений |
 | **Таблицы и документы** | Google Sheets, Apps Script, Word, PDF, Excel и презентации |
+| **Коннекторы** | GitHub, Hugging Face, Supabase, Google Calendar, Canva, ChatGPT Space и управление коннекторами |
 
 Полный список навыков и описание каждого: [каталог на русском](CATALOG.md) · [English catalog](CATALOG-EN.md).
 

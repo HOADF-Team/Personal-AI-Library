@@ -104,3 +104,7 @@ https://github.com/openai/skills
 - История изменений Bot API: https://core.telegram.org/bots/api-changelog
 
 Платформенные endpoint, авторизация, eligibility, ограничения webhook, сроки хранения updates и rate limits меняются. Перед реализацией сверять конкретный метод и changelog; этот список источников не заменяет проверку актуального контракта.
+
+## Connector skills
+
+Original workflow instructions authored for this library; no third-party skill copied. Runtime tool schemas are the authority for available operations. Live access and permissions must be verified separately.
