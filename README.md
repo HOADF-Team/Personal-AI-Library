@@ -34,6 +34,7 @@ The current collection contains 32 skills across seven areas (including connecto
 | **Business and marketing** | Product positioning, marketing copy, SEO audits, Kwork order workflows, fact-checking and source verification |
 | **Images and marketplaces** | Product photo processing, marketplace listing images and listing preparation |
 | **Spreadsheets and documents** | Google Sheets, Apps Script, Word, PDF, Excel, and presentations |
+| **Connectors** | GitHub, Hugging Face, Supabase, Google Calendar, Canva, ChatGPT Space and shared connector management |
 
 Browse the complete list and each skill's purpose: [English skill catalog](CATALOG-EN.md) · [Русский каталог](CATALOG.md).
 
@@ -192,6 +193,7 @@ Read the license files for the exact scope and conditions. Third-party materials
 | **Бизнес и маркетинг** | Позиционирование продукта, рекламные тексты, SEO-аудит, работа с заказами Kwork, проверка фактов и источников |
 | **Изображения и маркетплейсы** | Обработка фотографий товаров, подготовка изображений и карточек объявлений |
 | **Таблицы и документы** | Google Sheets, Apps Script, Word, PDF, Excel и презентации |
+| **Коннекторы** | GitHub, Hugging Face, Supabase, Google Calendar, Canva, ChatGPT Space и управление коннекторами |
 
 Полный список навыков и описание каждого: [каталог на русском](CATALOG.md) · [English catalog](CATALOG-EN.md).
 
