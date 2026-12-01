@@ -3,10 +3,17 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = tuple(sorted((ROOT / "skills").glob("*/SKILL.md")))
+SKILLS_ROOT = ROOT / "skills"
+SKILLS = tuple(sorted(SKILLS_ROOT.glob("*/SKILL.md")))
 
 SKILL_POLICY_MARKERS = (
     "## Подтверждение действий с высоким воздействием",
+    "удаления, массовых или необратимых изменений",
+    "публикации или внешней отправки",
+    "изменения ролей и прав доступа",
+    "финансовых операций",
+    "расходования платных ресурсов",
+    "Общее поручение по проекту, подключённый аккаунт или доступ на чтение не являются таким подтверждением.",
     "отдельное явное подтверждение непосредственно перед действием",
     "production-среды",
     "остановки или перезапуска критичных сервисов",
@@ -23,6 +30,12 @@ SKILL_POLICY_MARKERS = (
 
 AGENT_POLICY_MARKERS = (
     "## Безопасность",
+    "удаления, массовых или необратимых изменений",
+    "публикации или внешней отправки",
+    "изменения ролей и прав доступа",
+    "финансовых операций",
+    "расходования платных ресурсов",
+    "Общее поручение по проекту, подключённый аккаунт или доступ на чтение не являются таким подтверждением.",
     "требовать отдельное явное подтверждение непосредственно перед действием",
     "production-среды",
     "остановки или перезапуска критичных сервисов",
@@ -40,6 +53,7 @@ AGENT_POLICY_MARKERS = (
 
 class HighImpactApprovalPolicyTests(unittest.TestCase):
     def test_every_skill_declares_the_full_high_impact_approval_gate(self):
+        self.assertFalse(SKILLS_ROOT.is_symlink(), "skills directory must not be a symlink")
         self.assertTrue(SKILLS, "No skills/*/SKILL.md files were found")
 
         for skill_path in SKILLS:
