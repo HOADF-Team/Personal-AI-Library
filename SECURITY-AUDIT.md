@@ -65,3 +65,41 @@ Reviewed the seven connector Skills introduced in PR #38:
 - This was a documentation and policy review, not a live integration test. No external connector accounts, production services, real data writes, invitations, publications, payments or destructive operations were exercised.
 - Skill instructions guide an agent but do not technically enforce a connector's OAuth scopes, account permissions, provider-side policies or host-level confirmation controls. Those remain independent enforcement boundaries.
 - Passing repository CI confirms the repository checks only; it does not prove that a model will always follow the instructions or that every provider API behaves as documented.
+
+
+## Repository-wide high-impact action approval — 2026-12-01
+
+PR #52 applied a common high-impact action approval section to all 32 Skills and the root `AGENTS.md`.
+
+### Policy coverage verified
+
+- The rule requires separate, explicit confirmation immediately before deletion, bulk or irreversible changes, publication or external sending, role/permission changes, financial operations, and paid-resource consumption.
+- Confirmation must identify the exact target or recipient, environment, scope, content or amount, and material consequences.
+- A dry-run or preview is required when available. Material changes to the target or impact require renewed approval.
+- Without approval, the Skill must stop and offer a read-only check or draft instead.
+- All 32 `skills/*/SKILL.md` files were checked on `main`; each contains the shared approval section. Root `AGENTS.md` also contains the policy.
+- PR #52's six required CI contexts passed, and post-merge validation on commit `b3db40babea3edc7d142542075db1069abfd3de8` completed successfully.
+
+### Verification boundary
+
+This is an instruction-level control, not a technical authorization layer. It does not change OAuth scopes, API permissions, provider-side policies, or host confirmation enforcement. No live publications, external sends, payments, production changes, permission changes, or destructive operations were executed. Passing CI validates repository content and tests; it does not prove that every model will always follow the policy.
+
+## Release gate hardening — 2026-12-01
+
+PR #53 extends the future release-tag workflow beyond the initial tag-shape checks:
+
+- Accepts canonical `vMAJOR.MINOR.PATCH` only (no leading zeroes).
+- Requires an annotated tag whose target commit is exactly the checked-out commit and whose version matches `VERSION`.
+- Requires the tagged commit to be an ancestor of the current `main` branch.
+- Retrieves all pages of check runs for the exact tagged commit and requires the latest run for each of the six required contexts to be completed successfully.
+- Matches each check run to GitHub Actions integration ID `15368`, as specified by the active repository ruleset `Protect main`.
+
+The active `Protect main` ruleset was read directly. It applies to the default branch, requires pull requests and these six status-check contexts with integration ID `15368`, and blocks branch deletion and non-fast-forward updates.
+
+### Remaining release limitations
+
+- The release workflow runs after a `v*` tag is pushed. It can fail validation but cannot prevent tag creation.
+- The active ruleset applies to `main`, not release tags. No tag-specific immutability rule has been verified; the three existing published tags remain lightweight and were not rewritten.
+- The new tag-event workflow has not yet been exercised because no new release tag has been created. PR CI validates repository changes, not the tag-push execution path.
+- The workflow does not create GitHub Releases, publish assets, or provide cryptographic provenance for generated source archives.
+- If the active branch ruleset's required contexts or integration ID change, the workflow's explicit allowlist must be updated to remain aligned.
