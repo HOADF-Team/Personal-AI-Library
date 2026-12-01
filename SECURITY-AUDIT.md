@@ -80,6 +80,6 @@ PR #65 extended the common high-impact approval policy across all 32 Skills and 
 
 The confirmation must identify the exact system or service, environment, change and scope, and material consequences such as downtime, data loss, access lockout or inability to recover. Preview/dry-run and renewed-approval requirements remain in force.
 
-PR #65 adds `tests/test_high_impact_approval_policy.py`, which checks every `skills/*/SKILL.md` and root `AGENTS.md` for the required policy markers and rejects symlinked Skill directories/files. The six required PR checks passed on head `f760a63a1b258a59c01465d8a399fd700061d6c5`; merge commit `22536f7ee7f7c59e61fb09685dec171e247c91d7` has a GitHub-verified signature. Post-merge CI was still queued at the time of this audit update.
+PR #65 adds `tests/test_high_impact_approval_policy.py`, which checks every `skills/*/SKILL.md` and root `AGENTS.md` for the required policy markers and rejects symlinked Skill directories/files. The six required PR checks passed on head `f760a63a1b258a59c01465d8a399fd700061d6c5`; merge commit `22536f7ee7f7c59e61fb09685dec171e247c91d7` has a GitHub-verified signature. Post-merge validation run [46655749397](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46655749397) completed successfully on merge commit `22536f7ee7f7c59e61fb09685dec171e247c91d7`.
 
 This is still an instruction-level control, not a technical authorization layer. No production service, database, network policy, cryptographic key or backup configuration was changed. No live operational change was executed.
