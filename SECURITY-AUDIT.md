@@ -65,3 +65,25 @@ Reviewed the seven connector Skills introduced in PR #38:
 - This was a documentation and policy review, not a live integration test. No external connector accounts, production services, real data writes, invitations, publications, payments or destructive operations were exercised.
 - Skill instructions guide an agent but do not technically enforce a connector's OAuth scopes, account permissions, provider-side policies or host-level confirmation controls. Those remain independent enforcement boundaries.
 - Passing repository CI confirms the repository checks only; it does not prove that a model will always follow the instructions or that every provider API behaves as documented.
+
+
+## Cross-Skill approval and release-gate follow-up — 2026-12-01
+
+### High-impact action approval
+
+- PR #52 added the same high-impact action confirmation section to all 32 current `skills/*/SKILL.md` files and to the root `AGENTS.md`.
+- The rule requires separate, immediate confirmation before deletion, bulk or irreversible changes, publication or external sending, permission/role changes, financial operations, and paid resource consumption.
+- Confirmation must identify the exact target or recipient, environment, scope, content or amount, and material consequences. If a preview or dry-run is available, show it first. A materially changed target or impact requires renewed approval.
+- A follow-up file-by-file check found the section present in all 32 Skills, with identical wording; no Skill was missing the rule.
+- PR #52 validation passed on the PR head, and post-merge validation run [46652553985](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46652553985) completed successfully.
+- This remains an instruction-level control. It does not technically enforce provider-side OAuth scopes, account permissions, or host confirmation UI.
+
+### Release tag gate
+
+- PR #46 introduced the annotated-tag and VERSION validation workflow. PR #53 extended it to require that the tagged commit is already an ancestor of `main`, and that the latest check run for each of the six required contexts succeeded on that exact commit.
+- The six contexts and GitHub Actions integration ID `15368` were compared against the active `Protect main` ruleset. The workflow filters checks by that integration ID and reads all pages of the Checks API to avoid missing reruns beyond the first page.
+- The gate enforces canonical `vMAJOR.MINOR.PATCH` tag names without leading zeroes, annotated tag objects, tag-to-checkout commit identity, and equality with the repository `VERSION`.
+- PR #53 passed all six required PR checks. Its merge commit is `dfdd449c2165b5e03b8e9f74397c2a38e9a5c20c`; GitHub reports its signature as verified. Post-merge validation run [46652947887](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46652947887) completed successfully.
+- The tag-push event path has not been exercised because no new release tag was created. PR CI and post-merge CI validate the repository changes, not the actual tag-event execution.
+- The workflow does not make tag refs immutable or prevent their deletion/force-update. The active ruleset protects only the default branch. Tag protection still requires a separately configured repository ruleset and administrative access.
+- Existing published tags `v0.1.0`, `v0.1.1`, and `v0.2.0` remain lightweight and were not modified. Release archive cryptographic authenticity remains unverified.
