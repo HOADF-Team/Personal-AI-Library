@@ -71,6 +71,18 @@ class LicenseScopeTests(unittest.TestCase):
         self.assertEqual(unexpected_symlinks, [], "Repository files must not be symlinks")
         self.assertEqual(unclassified, [], "Every file must be assigned to a license scope")
 
+    def test_bilingual_readme_distinguishes_test_code_from_written_fixtures(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+        for marker in (
+            "automated test code",
+            "written/JSON evaluation fixtures",
+            "программный код тестов",
+            "текстовые/JSON-фикстуры оценивания",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, readme)
+
     def test_license_notices_document_the_current_scope_patterns(self):
         code_license = (ROOT / "LICENSE-CODE").read_text(encoding="utf-8")
         content_license = (ROOT / "LICENSE-CONTENT").read_text(encoding="utf-8")
