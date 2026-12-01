@@ -1,0 +1,54 @@
+name: Validate release tag
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-release-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged commit and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require annotated SemVer tag matching VERSION
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          tag_ref="${GITHUB_REF}"
+          tag_name="${GITHUB_REF_NAME}"
+
+          if [[ ! "${tag_name}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag must use vMAJOR.MINOR.PATCH: ${tag_name}" >&2
+            exit 1
+          fi
+
+          object_type="$(git cat-file -t "${tag_ref}")"
+          if [[ "${object_type}" != "tag" ]]; then
+            echo "Release tag must be annotated; found object type: ${object_type}" >&2
+            exit 1
+          fi
+
+          tag_commit="$(git rev-parse "${tag_ref}^{commit}")"
+          checkout_commit="$(git rev-parse HEAD)"
+          if [[ "${tag_commit}" != "${checkout_commit}" ]]; then
+            echo "Checked-out commit does not match the tagged commit" >&2
+            exit 1
+          fi
+
+          declared_version="$(tr -d '\r\n' < VERSION)"
+          expected_tag="v${declared_version}"
+          if [[ "${tag_name}" != "${expected_tag}" ]]; then
+            echo "Tag ${tag_name} does not match VERSION (${expected_tag})" >&2
+            exit 1
+          fi
+
+          echo "Validated annotated release tag ${tag_name} at ${tag_commit}"
