@@ -27,7 +27,7 @@ At the time of this audit (2026-11-28), version 0.1.0 had not yet been published
 ## Release status follow-up — 2026-12-01
 
 - GitHub Releases now include `v0.1.0` (published 2026-11-28) and `v0.2.0` (published 2026-11-30).
-- The `v0.2.0` tag resolves directly to commit `1eeee807476c16753bf3093cc29f0310bc5c22df`; GitHub reports the tag ref object as a commit, so it is a lightweight tag, not the annotated tag required by `RELEASING.md`.
+- Both published tags are lightweight rather than annotated: `v0.1.0` resolves directly to commit `0ca89e83507bc714bb075cc6d45d41dfea09487c`, and `v0.2.0` resolves directly to commit `1eeee807476c16753bf3093cc29f0310bc5c22df`. GitHub reports each tag ref object as a commit, contrary to the annotated-tag procedure in `RELEASING.md`.
 - The CI run on that exact commit ([run 46497720249](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46497720249)) completed all six jobs successfully: Python 3.9, 3.12, 3.14, Windows validation, PowerShell 5.1 and PowerShell 7.
 - The `v0.2.0` release has no separately uploaded assets. GitHub provides generated source archives, but no independent cryptographic signature or provenance for those archives has been verified. Release archive authenticity therefore remains not independently established.
 - Do not rewrite or move the published tag as part of this documentation correction. Any future release should follow the annotated-tag procedure and verify the exact tag commit before publication.
