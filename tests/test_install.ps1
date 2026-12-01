@@ -232,13 +232,13 @@ try {
     }
 
     & (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget
-    if ((Get-Content -LiteralPath (Join-Path $rollbackTarget "sample-skill\\SKILL.md") -Raw).Trim() -ne "version A") {
+    if ((Get-Content -LiteralPath (Join-Path $rollbackTarget "sample-skill\SKILL.md") -Raw).Trim() -ne "version A") {
         throw "Interrupted update recovery did not restore the previous Skill version."
     }
-    if (-not (Test-Path -LiteralPath (Join-Path $rollbackTarget "sample-skill\\legacy.md") -PathType Leaf)) {
+    if (-not (Test-Path -LiteralPath (Join-Path $rollbackTarget "sample-skill\legacy.md") -PathType Leaf)) {
         throw "Interrupted update recovery did not restore the previous release's removed file."
     }
-    if (Test-Path -LiteralPath (Join-Path $rollbackTarget "sample-skill\\new.md")) {
+    if (Test-Path -LiteralPath (Join-Path $rollbackTarget "sample-skill\new.md")) {
         throw "Interrupted update recovery left a file introduced by the failed update."
     }
     if (Test-Path -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json")) {
@@ -300,7 +300,7 @@ try {
         version = 1
         backup_directory = $linkedBackupDirectoryName
         manifest_existed = $false
-        entries = @(@{ path = "code-audit\\SKILL.md"; existed = $true; backup = "000001.bak" })
+        entries = @(@{ path = "code-audit\SKILL.md"; existed = $true; backup = "000001.bak" })
     } | ConvertTo-Json -Depth 8
     Set-Content -LiteralPath (Join-Path $targetRoot ".personal-ai-library-transaction.json") -Value $linkedBackupJournal -Encoding UTF8
     $linkedBackupRejected = $false
