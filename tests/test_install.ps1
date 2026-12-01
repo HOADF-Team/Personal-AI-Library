@@ -332,7 +332,7 @@ try {
     $childArguments = @(
         "-NoProfile",
         "-ExecutionPolicy", "Bypass",
-        "-File", $installer,
+        "-File", (Join-Path $versionB "install.ps1"),
         "-Force",
         "-TestPauseAfterChanges", "1",
         "-TestPauseMarkerPath", $crashMarker,
