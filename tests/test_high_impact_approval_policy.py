@@ -44,12 +44,16 @@ class HighImpactApprovalPolicyTests(unittest.TestCase):
 
         for skill_path in SKILLS:
             with self.subTest(skill=skill_path.parent.name):
+                self.assertFalse(skill_path.parent.is_symlink(), "Skill directory must not be a symlink")
+                self.assertFalse(skill_path.is_symlink(), "SKILL.md must not be a symlink")
                 content = skill_path.read_text(encoding="utf-8")
                 for marker in SKILL_POLICY_MARKERS:
                     self.assertIn(marker, content)
 
     def test_root_agent_instructions_declare_the_full_high_impact_gate(self):
-        content = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        agent_path = ROOT / "AGENTS.md"
+        self.assertFalse(agent_path.is_symlink(), "AGENTS.md must not be a symlink")
+        content = agent_path.read_text(encoding="utf-8")
         for marker in AGENT_POLICY_MARKERS:
             with self.subTest(marker=marker):
                 self.assertIn(marker, content)
