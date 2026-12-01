@@ -152,8 +152,8 @@ New skills should solve a distinct practical problem, avoid duplicating existing
 
 This repository uses separate licenses for software and written content:
 
-- **Installer, validator, tests, workflow, and designated helper scripts:** [MIT License](LICENSE-CODE).
-- **Skills, instructions, runbooks, checklists, templates, and documentation:** [CC BY-NC-SA 4.0](LICENSE-CONTENT).
+- **Installer, validator, automated test code, workflows, configuration, and designated helper scripts:** [MIT License](LICENSE-CODE).
+- **Skills, instructions, runbooks, checklists, templates, documentation, and written/JSON evaluation fixtures:** [CC BY-NC-SA 4.0](LICENSE-CONTENT).
 
 The written materials may be shared and adapted for non-commercial purposes with attribution. Shared adaptations must use the same or a compatible license. Commercial use of these written materials requires separate written permission from the rights holder.
 
@@ -311,8 +311,8 @@ Personal-AI-Library/
 
 В репозитории используются **раздельные условия для программного кода и текстовых материалов**:
 
-- **Установщик, валидатор, тесты, workflow и обозначенные вспомогательные скрипты:** [MIT License](LICENSE-CODE).
-- **Навыки, инструкции, runbooks, чек-листы, шаблоны и документация:** [CC BY-NC-SA 4.0](LICENSE-CONTENT).
+- **Установщик, валидатор, программный код тестов, workflow, конфигурация и обозначенные вспомогательные скрипты:** [MIT License](LICENSE-CODE).
+- **Навыки, инструкции, runbooks, чек-листы, шаблоны, документация и текстовые/JSON-фикстуры оценивания:** [CC BY-NC-SA 4.0](LICENSE-CONTENT).
 
 Текстовые материалы можно копировать и адаптировать для некоммерческих целей с указанием авторства. Распространяемые изменённые материалы должны иметь ту же или совместимую лицензию. Коммерческое использование этих текстовых материалов требует отдельного письменного разрешения правообладателя.
 
