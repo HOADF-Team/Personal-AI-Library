@@ -69,7 +69,8 @@ jobs:
             exit 1
           fi
 
-          check_runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${tag_commit}/check-runs?per_page=100")"
+          # Read all pages because repeated CI reruns can exceed the API page limit.
+          check_runs="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/commits/${tag_commit}/check-runs?per_page=100" | jq '[.[].check_runs[]]')"
           required_checks=(
             "validate (3.9, ubuntu-22.04)"
             "validate (3.12, ubuntu-latest)"
