@@ -324,6 +324,61 @@ try {
     Remove-Item -LiteralPath (Join-Path $targetRoot ".personal-ai-library-transaction.json") -Force
     Remove-Item -LiteralPath $linkedBackupRoot -Recurse -Force
 
+    # Exercise a real process termination after the journal is published and
+    # at least one destination has changed. This is stronger than throwing an
+    # exception inside the installer process.
+    $crashMarker = Join-Path $rollbackRoot "installer-paused.marker"
+    $powerShellPath = (Get-Process -Id $PID).Path
+    $childArguments = @(
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", $installer,
+        "-Force",
+        "-TestPauseAfterChanges", "1",
+        "-TestPauseMarkerPath", $crashMarker,
+        "-TargetRoot", $rollbackTarget
+    )
+    $crashChild = Start-Process -FilePath $powerShellPath -ArgumentList $childArguments -PassThru -WindowStyle Hidden
+    $markerObserved = $false
+    try {
+        for ($waitIndex = 0; $waitIndex -lt 300; $waitIndex++) {
+            if (Test-Path -LiteralPath $crashMarker -PathType Leaf) {
+                $markerObserved = $true
+                break
+            }
+            if ($crashChild.HasExited) { break }
+            Start-Sleep -Milliseconds 100
+        }
+        if (-not $markerObserved) {
+            $crashChild.Refresh()
+            throw "Installer child did not reach the forced-termination checkpoint (exit code: $($crashChild.ExitCode))."
+        }
+        Stop-Process -Id $crashChild.Id -Force
+        $crashChild.WaitForExit()
+    }
+    finally {
+        $crashChild.Refresh()
+        if (-not $crashChild.HasExited) {
+            Stop-Process -Id $crashChild.Id -Force
+            $crashChild.WaitForExit()
+        }
+    }
+
+    & (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget
+    if ((Get-Content -LiteralPath (Join-Path $rollbackTarget "sample-skill\SKILL.md") -Raw).Trim() -ne "version A") {
+        throw "Forced-process-termination recovery did not restore the previous Skill version."
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $rollbackTarget "sample-skill\legacy.md") -PathType Leaf)) {
+        throw "Forced-process-termination recovery did not restore the previous release's removed file."
+    }
+    if (Test-Path -LiteralPath (Join-Path $rollbackTarget "sample-skill\new.md")) {
+        throw "Forced-process-termination recovery left a file introduced by the killed update."
+    }
+    if (Test-Path -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json")) {
+        throw "Forced-process-termination recovery left its transaction journal behind."
+    }
+    if (Test-Path -LiteralPath $crashMarker) { Remove-Item -LiteralPath $crashMarker -Force }
+
     # Recovery must preflight every v2 backup before restoring the first file.
     $recoveryFirst = Join-Path $rollbackTarget "sample-skill\SKILL.md"
     $recoverySecond = Join-Path $rollbackTarget "sample-skill\legacy.md"
