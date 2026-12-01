@@ -30,10 +30,10 @@ While the project remains below `1.0.0`, MINOR updates may still contain changes
 5. Confirm all required GitHub Actions jobs pass on the exact commit to be released.
 6. Review the final diff, licenses, included files, and installer safety.
 7. Create an annotated tag named `vX.Y.Z` pointing to the verified commit.
-8. Wait for the **Validate release tag** workflow to pass. It rejects lightweight tags, non-SemVer tag names, a tag that points to a different checked-out commit, or a tag whose version does not match `VERSION`.
+8. Wait for the **Validate release tag** workflow to pass. It rejects lightweight tags, non-SemVer tag names, a tag that points to a different checked-out commit, or a tag whose version does not match `VERSION`. It also requires the tagged commit to be merged into `main` and all six required branch-protection checks to have a latest successful run on that exact commit.
 9. Create a GitHub Release for that tag and summarize the changes from `CHANGELOG.md`.
 
-The tag-check workflow is a release gate only; it does not create a tag, publish a GitHub Release, or replace the manual review of licenses, release notes and CI on the exact commit.
+The tag-check workflow is a release gate only; it does not create a tag, publish a GitHub Release, or replace the manual review of licenses, release notes and the exact tagged commit. It verifies the six currently required check contexts against the tagged commit; if the branch ruleset changes, update the workflow's required-check list to match.
 
 Do not publish a release from a commit with failing or incomplete required checks. Do not describe scenario-based Skill evaluations as production tests.
 
