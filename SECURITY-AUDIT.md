@@ -14,10 +14,20 @@ The earlier review covered 25 Skills, 24 reference documents, catalogs, installe
 ## Remaining limitations
 
 - Direct update rejection and successful PR merge were tested; destructive branch deletion and force-push attempts were not performed.
+- The installer rejects observed symlinks/junctions and serializes concurrent installer runs, but it uses path-based filesystem operations. Resistance to an adversarial process swapping filesystem entries between validation and use has not been established or tested.
 - Secret scanning, Dependabot and code scanning alert inventories were not accessible through the connector. Pattern searches do not establish that the entire Git history is secret-free.
 - External services and every Skill have not been tested in production. Prompt-injection fixtures do not prove model resistance.
 - Release archive authenticity verification is not independently established.
 
 ## Release gate
 
-Version 0.1.0 remains a development marker until a matching annotated tag and GitHub Release are created. Follow the documented release process, including successful checks on the exact release commit. This report does not authorize or claim publication.
+At the time of this audit (2026-11-28), version 0.1.0 had not yet been published. Subsequent release status is recorded below.
+
+
+## Release status follow-up — 2026-12-01
+
+- GitHub Releases now include `v0.1.0` (published 2026-11-28) and `v0.2.0` (published 2026-11-30).
+- The `v0.2.0` tag resolves directly to commit `1eeee807476c16753bf3093cc29f0310bc5c22df`; GitHub reports the tag ref object as a commit, so it is a lightweight tag, not the annotated tag required by `RELEASING.md`.
+- The CI run on that exact commit ([run 46497720249](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46497720249)) completed all six jobs successfully: Python 3.9, 3.12, 3.14, Windows validation, PowerShell 5.1 and PowerShell 7.
+- The `v0.2.0` release has no separately uploaded assets. GitHub provides generated source archives, but no independent cryptographic signature or provenance for those archives has been verified. Release archive authenticity therefore remains not independently established.
+- Do not rewrite or move the published tag as part of this documentation correction. Any future release should follow the annotated-tag procedure and verify the exact tag commit before publication.
