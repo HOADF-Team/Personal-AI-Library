@@ -20,13 +20,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Scope in Personal AI Library:
-- install.ps1
-- validate_skills.py
-- tests/**
-- .github/workflows/**
+Scope in Personal AI Library (this list is exhaustive):
+- `install.ps1`
+- `validate_skills.py`
+- `skills/**/scripts/**`
+- `tests/**/*.py`
+- `tests/**/*.ps1`
+- `.github/workflows/**`
+- `.github/dependabot.yml`
+- `VERSION`
 
-The MIT License does not apply to SKILL.md files, references, runbooks,
-checklists, templates, or other documentation unless a file explicitly says
-otherwise. Scripts located inside skills/**/scripts/** are covered by MIT
-unless a file contains a different license notice.
+The scope above does not include Markdown or JSON test fixtures merely because they are stored under `tests/`. Those written materials are covered by `LICENSE-CONTENT`. A file-specific license or copyright notice takes precedence.
