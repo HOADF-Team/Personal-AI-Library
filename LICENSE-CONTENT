@@ -6,9 +6,21 @@ This applies to:
 - `skills/**/SKILL.md`
 - `skills/**/references/**`
 - `AGENTS.md`
-- `CATALOG.md`
-- `SOURCES.md`
+- `CATALOG.md` and `CATALOG-EN.md`
+- `CHANGELOG.md`
+- `CONTRIBUTING.md`
+- `FEEDBACK.md`
 - `README.md`
+- `RELEASING.md`
+- `SECURITY-AUDIT.md`
+- `SOURCES.md`
+- `INTEGRATION/**/*.md`
+- `tests/**/*.md`
+- `tests/**/*.json`
+- `.github/ISSUE_TEMPLATE/**/*.md`
+
+These paths are the complete documentation/content scope for the current repository layout. New written materials must be added here or carry their own explicit license notice.
+
 
 You are free to:
 - **Share** — copy and redistribute the material in any medium or format.
