@@ -1,7 +1,10 @@
 name: Validate skills
 
 on:
+  # Run post-merge validation on main; pull_request validates every proposed change.
   push:
+    branches:
+      - main
   pull_request:
 
 permissions:
