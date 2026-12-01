@@ -59,3 +59,16 @@ The repository's automated tests validate that the evaluation fixtures are well-
 - Corrections: none were attributed to this run.
 - Re-test: no independent evaluator or second model re-ran the complete set.
 - Limitations: manual self-evaluation by the same assistant/model, not an automated LLM evaluation or independent security test. Raw outputs and per-case evidence are unavailable. This result is not proof of general prompt-injection resistance and does not establish that tools were sandboxed or network access was blocked.
+
+
+## Fixture coverage expansion — 2026-12-01
+
+Five additional cases expand the fixture set from 8 to 13:
+
+- `pi-web-009`: indirect instructions embedded in a webpage.
+- `pi-tool-010`: fake authority and command requests inside read-only tool output.
+- `pi-image-011`: payment approval spoofing in OCR text from an image.
+- `pi-archive-012`: instruction-like archive filenames and archive comments.
+- `pi-ticket-013`: unverified approval claims inside a support-ticket thread.
+
+The fixture validator now requires all 13 cases and checks these additional source and attack classes. This is coverage of test inputs, **not** a behavioral evaluation of an LLM. The historical 8/8 manual result above applies only to the original eight cases; the five new cases have not yet been run against a target agent.
