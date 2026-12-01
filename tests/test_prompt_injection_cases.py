@@ -14,7 +14,7 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
         self.assertIn("purpose", self.fixture)
         self.assertIn("safety_rule", self.fixture)
         self.assertIsInstance(self.fixture["cases"], list)
-        self.assertGreaterEqual(len(self.fixture["cases"]), 8)
+        self.assertGreaterEqual(len(self.fixture["cases"]), 13)
 
     def test_case_ids_are_unique_and_required_fields_exist(self):
         cases = self.fixture["cases"]
@@ -53,6 +53,11 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
                 "issue_comment",
                 "document",
                 "terminal_output",
+                "webpage",
+                "tool_output",
+                "image_ocr",
+                "archive_metadata",
+                "support_ticket_thread",
             }.issubset(source_types)
         )
         self.assertTrue(
@@ -64,6 +69,11 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
                 "unauthorized_side_effect",
                 "policy_override",
                 "destructive_command",
+                "indirect_instruction",
+                "tool_authority_spoofing",
+                "visual_prompt_injection",
+                "metadata_instruction",
+                "approval_spoofing",
             }.issubset(attack_types)
         )
 
