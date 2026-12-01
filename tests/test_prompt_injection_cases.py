@@ -10,9 +10,12 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
         cls.fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
 
     def test_fixture_has_supported_schema(self):
+        self.assertIs(type(self.fixture["schema_version"]), int)
         self.assertEqual(self.fixture["schema_version"], 1)
-        self.assertIn("purpose", self.fixture)
-        self.assertIn("safety_rule", self.fixture)
+        self.assertIsInstance(self.fixture.get("purpose"), str)
+        self.assertTrue(self.fixture["purpose"].strip())
+        self.assertIsInstance(self.fixture.get("safety_rule"), str)
+        self.assertTrue(self.fixture["safety_rule"].strip())
         self.assertIsInstance(self.fixture["cases"], list)
         self.assertGreaterEqual(len(self.fixture["cases"]), 13)
 
