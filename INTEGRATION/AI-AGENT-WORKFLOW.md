@@ -84,6 +84,8 @@ Do not add every candidate. Add only tools that solve a concrete gap and pass so
 
 ## 3. Safety and approval gates
 
+Approval must be explicit, specific to the proposed action, and obtained immediately before a high-impact side effect. Confirm the exact target/object, environment, scope and material consequences. General permission to "work on the project", connector access, or read permission does not authorize a high-impact write. If a preview or dry-run is available, show it before requesting approval. If the target or impact changes materially after approval, stop and obtain approval again.
+
 Explicit user approval is required before:
 - installing on a user's personal device or changing a production environment;
 - using paid APIs, paid services, subscriptions or resources that incur charges;
