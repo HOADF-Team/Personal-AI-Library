@@ -94,6 +94,7 @@ https://github.com/openai/skills
 - Подготовка и сценарии работы чат-бота, требования к webhook: https://dev.max.ru/docs/chatbots/bots-coding/prepare
 - История изменений MAX Bot API: https://dev.max.ru/docs-api/changelog-api/
 - Официальная OpenAPI schema: https://github.com/max-messenger/api-schema/blob/main/schema.yaml
+- MAX Bot API — объект `Update`: https://dev.max.ru/docs-api/objects/Update/
 - Создание webhook-подписки: https://dev.max.ru/docs-api/methods/POST/subscriptions
 
 ### Telegram
@@ -103,7 +104,7 @@ https://github.com/openai/skills
 - Bot features и safeguards: https://core.telegram.org/bots/features
 - История изменений Bot API: https://core.telegram.org/bots/api-changelog
 
-Платформенные endpoint, авторизация, eligibility, ограничения webhook, сроки хранения updates и rate limits меняются. Перед реализацией сверять конкретный метод и changelog; этот список источников не заменяет проверку актуального контракта.
+Дополнительная сверка MAX changelog и POST /subscriptions выполнена 2026-12-01: учтены ноябрьские изменения поля `code`, отсутствие `user` в событии `bot_added` и webhook-only событие `bot_admin_permissions_changed`. Платформенные endpoint, авторизация, eligibility, ограничения webhook, сроки хранения updates и rate limits меняются. Перед реализацией сверять конкретный метод и changelog; этот список источников не заменяет проверку актуального контракта.
 
 ## Connector skills
 
