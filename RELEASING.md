@@ -2,11 +2,11 @@
 
 This document defines how Personal AI Library versions are identified, checked, and published.
 
-## Current development version
+## Version source
 
-The repository's `VERSION` file contains the current collection version.
+The repository's `VERSION` file contains the collection version for that repository revision. It may identify an in-development revision or match a version that has already been published.
 
-This is a development version marker, not a claim that a GitHub Release has been published. A version becomes a published release only after a matching Git tag and GitHub Release are created.
+The `VERSION` file alone does not prove that a GitHub Release exists. A version is a published release only after a matching annotated Git tag and GitHub Release have been created.
 
 ## Version format
 
@@ -58,4 +58,4 @@ The installer manifest's `version: 1` is the **manifest format version**, not th
 
 ## Release policy
 
-Releases are manual and intentional. A normal push or successful CI run does not publish a release. No automatic release workflow is configured.
+Releases are manual and intentional. A normal push or successful CI run does not publish a release. No workflow creates or publishes a GitHub Release automatically; the tag-check workflow only validates the tag and version.
