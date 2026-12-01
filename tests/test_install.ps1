@@ -324,6 +324,78 @@ try {
     Remove-Item -LiteralPath (Join-Path $targetRoot ".personal-ai-library-transaction.json") -Force
     Remove-Item -LiteralPath $linkedBackupRoot -Recurse -Force
 
+    # Recovery must preflight every v2 backup before restoring the first file.
+    $recoveryFirst = Join-Path $rollbackTarget "sample-skill\SKILL.md"
+    $recoverySecond = Join-Path $rollbackTarget "sample-skill\legacy.md"
+    Set-Content -LiteralPath $recoveryFirst -Value "current first" -Encoding UTF8
+    Set-Content -LiteralPath $recoverySecond -Value "current second" -Encoding UTF8
+    $preflightBackupName = ".personal-ai-library-rollback-" + [guid]::NewGuid().ToString("N")
+    $preflightBackupRoot = Join-Path $rollbackTarget $preflightBackupName
+    New-Item -ItemType Directory -Path $preflightBackupRoot | Out-Null
+    $firstBackup = Join-Path $preflightBackupRoot "000001.bak"
+    Set-Content -LiteralPath $firstBackup -Value "old first" -Encoding UTF8
+    $firstBackupHash = (Get-FileHash -LiteralPath $firstBackup -Algorithm SHA256).Hash.ToLowerInvariant()
+    $missingBackupJournal = [ordered]@{
+        version = 2
+        backup_directory = $preflightBackupName
+        manifest_existed = $false
+        manifest_backup_sha256 = $null
+        entries = @(
+            [ordered]@{ path = "sample-skill\SKILL.md"; existed = $true; backup = "000001.bak"; backup_sha256 = $firstBackupHash },
+            [ordered]@{ path = "sample-skill\legacy.md"; existed = $true; backup = "000002.bak"; backup_sha256 = ("0" * 64) }
+        )
+    } | ConvertTo-Json -Depth 8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Value $missingBackupJournal -Encoding UTF8
+    $missingBackupRejected = $false
+    try {
+        & (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget
+    }
+    catch {
+        if ($_.Exception.Message -match "Transaction file backup is missing") { $missingBackupRejected = $true }
+        else { throw }
+    }
+    if (-not $missingBackupRejected) { throw "Recovery accepted a journal with a missing later backup." }
+    if ((Get-Content -LiteralPath $recoveryFirst -Raw).Trim() -ne "current first") {
+        throw "Recovery changed an earlier destination before detecting a missing later backup."
+    }
+    if ((Get-Content -LiteralPath $recoverySecond -Raw).Trim() -ne "current second") {
+        throw "Recovery changed a destination while preflighting a missing backup."
+    }
+    Remove-Item -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Force
+    Remove-Item -LiteralPath $preflightBackupRoot -Recurse -Force
+
+    # A v2 backup whose bytes no longer match the journal hash is rejected
+    # before any destination is modified.
+    $tamperBackupName = ".personal-ai-library-rollback-" + [guid]::NewGuid().ToString("N")
+    $tamperBackupRoot = Join-Path $rollbackTarget $tamperBackupName
+    New-Item -ItemType Directory -Path $tamperBackupRoot | Out-Null
+    $tamperBackup = Join-Path $tamperBackupRoot "000001.bak"
+    Set-Content -LiteralPath $tamperBackup -Value "tampered backup bytes" -Encoding UTF8
+    $tamperedJournal = [ordered]@{
+        version = 2
+        backup_directory = $tamperBackupName
+        manifest_existed = $false
+        manifest_backup_sha256 = $null
+        entries = @(
+            [ordered]@{ path = "sample-skill\SKILL.md"; existed = $true; backup = "000001.bak"; backup_sha256 = ("0" * 64) }
+        )
+    } | ConvertTo-Json -Depth 8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Value $tamperedJournal -Encoding UTF8
+    $tamperedBackupRejected = $false
+    try {
+        & (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget
+    }
+    catch {
+        if ($_.Exception.Message -match "failed SHA256 verification") { $tamperedBackupRejected = $true }
+        else { throw }
+    }
+    if (-not $tamperedBackupRejected) { throw "Recovery accepted a modified transaction backup." }
+    if ((Get-Content -LiteralPath $recoveryFirst -Raw).Trim() -ne "current first") {
+        throw "Recovery changed a destination before detecting a backup hash mismatch."
+    }
+    Remove-Item -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Force
+    Remove-Item -LiteralPath $tamperBackupRoot -Recurse -Force
+
     # A malicious manifest path must stop the installer before touching outside files.
     Set-Content -LiteralPath $outsideFile -Value "must remain" -Encoding UTF8
     $maliciousManifest = [ordered]@{
