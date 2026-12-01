@@ -2,11 +2,11 @@
 
 This document defines how Personal AI Library versions are identified, checked, and published.
 
-## Current development version
+## Version source
 
-The repository's `VERSION` file contains the current collection version.
+The repository's `VERSION` file contains the collection version for that repository revision. It may identify an in-development revision or match a version that has already been published.
 
-This is a development version marker, not a claim that a GitHub Release has been published. A version becomes a published release only after a matching Git tag and GitHub Release are created.
+The `VERSION` file alone does not prove that a GitHub Release exists. A version is a published release only after a matching annotated Git tag and GitHub Release have been created.
 
 ## Version format
 
@@ -30,7 +30,10 @@ While the project remains below `1.0.0`, MINOR updates may still contain changes
 5. Confirm all required GitHub Actions jobs pass on the exact commit to be released.
 6. Review the final diff, licenses, included files, and installer safety.
 7. Create an annotated tag named `vX.Y.Z` pointing to the verified commit.
-8. Create a GitHub Release for that tag and summarize the changes from `CHANGELOG.md`.
+8. Wait for the **Validate release tag** workflow to pass. It rejects lightweight tags, non-SemVer tag names, a tag that points to a different checked-out commit, or a tag whose version does not match `VERSION`.
+9. Create a GitHub Release for that tag and summarize the changes from `CHANGELOG.md`.
+
+The tag-check workflow is a release gate only; it does not create a tag, publish a GitHub Release, or replace the manual review of licenses, release notes and CI on the exact commit.
 
 Do not publish a release from a commit with failing or incomplete required checks. Do not describe scenario-based Skill evaluations as production tests.
 
@@ -55,4 +58,4 @@ The installer manifest's `version: 1` is the **manifest format version**, not th
 
 ## Release policy
 
-Releases are manual and intentional. A normal push or successful CI run does not publish a release. No automatic release workflow is configured.
+Releases are manual and intentional. A normal push or successful CI run does not publish a release. No workflow creates or publishes a GitHub Release automatically; the tag-check workflow only validates the tag and version.
