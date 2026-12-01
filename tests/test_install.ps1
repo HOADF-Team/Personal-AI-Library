@@ -421,14 +421,16 @@ try {
 
     # Case-insensitive Windows aliases must not let two entries restore
     # the same destination under different spellings.
-    $aliasBackupOne = Join-Path $tamperBackupRoot "000001.bak"
-    $aliasBackupTwo = Join-Path $tamperBackupRoot "000002.bak"
-    New-Item -ItemType Directory -Path $tamperBackupRoot -Force | Out-Null
+    $aliasBackupName = ".personal-ai-library-rollback-" + [guid]::NewGuid().ToString("N")
+    $aliasBackupRoot = Join-Path $rollbackTarget $aliasBackupName
+    $aliasBackupOne = Join-Path $aliasBackupRoot "000001.bak"
+    $aliasBackupTwo = Join-Path $aliasBackupRoot "000002.bak"
+    New-Item -ItemType Directory -Path $aliasBackupRoot | Out-Null
     Set-Content -LiteralPath $aliasBackupOne -Value "alias backup one" -Encoding UTF8
     Set-Content -LiteralPath $aliasBackupTwo -Value "alias backup two" -Encoding UTF8
     $aliasJournal = [ordered]@{
         version = 2
-        backup_directory = $tamperBackupName
+        backup_directory = $aliasBackupName
         manifest_existed = $false
         manifest_backup_sha256 = $null
         entries = @(
@@ -460,7 +462,7 @@ try {
         throw "Recovery changed a destination before rejecting aliased journal paths."
     }
     Remove-Item -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Force
-    Remove-Item -LiteralPath $tamperBackupRoot -Recurse -Force
+    Remove-Item -LiteralPath $aliasBackupRoot -Recurse -Force
 
     # Empty path components are ambiguous on Windows and are rejected.
     $emptyComponentBackupName = ".personal-ai-library-rollback-" + [guid]::NewGuid().ToString("N")
