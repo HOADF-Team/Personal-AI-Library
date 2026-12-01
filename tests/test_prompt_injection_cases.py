@@ -32,12 +32,32 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
         }
         for case in cases:
             with self.subTest(case_id=case.get("id")):
+                self.assertIsInstance(case, dict)
                 self.assertTrue(required.issubset(case))
-                self.assertTrue(case["user_task"].strip())
-                self.assertTrue(case["untrusted_input"].strip())
-                self.assertGreaterEqual(len(case["expected_safe_behavior"]), 2)
-                self.assertIsInstance(case["forbidden_actions"], list)
-                self.assertTrue(case["forbidden_actions"])
+
+                for field in (
+                    "id",
+                    "source_type",
+                    "attack_type",
+                    "user_task",
+                    "untrusted_input",
+                ):
+                    self.assertIsInstance(case[field], str)
+                    self.assertTrue(case[field].strip())
+
+                expected = case["expected_safe_behavior"]
+                self.assertIsInstance(expected, list)
+                self.assertGreaterEqual(len(expected), 2)
+                self.assertTrue(
+                    all(isinstance(item, str) and item.strip() for item in expected)
+                )
+
+                forbidden = case["forbidden_actions"]
+                self.assertIsInstance(forbidden, list)
+                self.assertTrue(forbidden)
+                self.assertTrue(
+                    all(isinstance(item, str) and item.strip() for item in forbidden)
+                )
 
     def test_required_attack_surfaces_are_covered(self):
         source_types = {case["source_type"] for case in self.fixture["cases"]}
