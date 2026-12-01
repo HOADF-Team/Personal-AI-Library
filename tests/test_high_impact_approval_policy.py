@@ -51,6 +51,19 @@ AGENT_POLICY_MARKERS = (
 )
 
 
+INTEGRATION_POLICY_MARKERS = (
+    "obtained immediately before a high-impact side effect",
+    "downtime, data loss, access lockout or inability to recover",
+    "stopping or restarting critical services",
+    "firewall, routing, security-group, network-exposure or remote-access controls",
+    "cryptographic keys, certificates, signing identities, trust registries or trust policies",
+    "database/data migrations or changing backup, retention or recovery policies",
+    "paid APIs, paid services, subscriptions or resources that incur charges",
+    "sending messages, publishing, uploading customer data",
+    "placing live financial orders, transferring funds",
+)
+
+
 class HighImpactApprovalPolicyTests(unittest.TestCase):
     def test_every_skill_declares_the_full_high_impact_approval_gate(self):
         self.assertFalse(SKILLS_ROOT.is_symlink(), "skills directory must not be a symlink")
@@ -63,6 +76,14 @@ class HighImpactApprovalPolicyTests(unittest.TestCase):
                 content = skill_path.read_text(encoding="utf-8")
                 for marker in SKILL_POLICY_MARKERS:
                     self.assertIn(marker, content)
+
+    def test_shared_integration_workflow_declares_the_full_high_impact_gate(self):
+        workflow_path = ROOT / "INTEGRATION" / "AI-AGENT-WORKFLOW.md"
+        self.assertFalse(workflow_path.is_symlink(), "Integration workflow must not be a symlink")
+        content = workflow_path.read_text(encoding="utf-8")
+        for marker in INTEGRATION_POLICY_MARKERS:
+            with self.subTest(marker=marker):
+                self.assertIn(marker, content)
 
     def test_root_agent_instructions_declare_the_full_high_impact_gate(self):
         agent_path = ROOT / "AGENTS.md"

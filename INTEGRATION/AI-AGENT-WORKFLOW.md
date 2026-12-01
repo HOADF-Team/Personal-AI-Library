@@ -84,14 +84,18 @@ Do not add every candidate. Add only tools that solve a concrete gap and pass so
 
 ## 3. Safety and approval gates
 
-Approval must be explicit, specific to the proposed action, and obtained immediately before a high-impact side effect. Confirm the exact target/object, environment, scope and material consequences. General permission to "work on the project", connector access, or read permission does not authorize a high-impact write. If a preview or dry-run is available, show it before requesting approval. If the target or impact changes materially after approval, stop and obtain approval again.
+Approval must be explicit, specific to the proposed action, and obtained immediately before a high-impact side effect. Confirm the exact target/object, environment, scope and material consequences, including downtime, data loss, access lockout or inability to recover. General permission to "work on the project", connector access, or read permission does not authorize a high-impact write. If a preview or dry-run is available, show it before requesting approval. If the target or impact changes materially after approval, stop and obtain approval again.
 
 Explicit user approval is required before:
-- installing on a user's personal device or changing a production environment;
+- installing on a user's personal device;
+- deploying to or changing a production environment, including production configuration changes and stopping or restarting critical services;
+- changing firewall, routing, security-group, network-exposure or remote-access controls;
+- rotating, revoking, replacing or changing cryptographic keys, certificates, signing identities, trust registries or trust policies;
+- applying database/data migrations or changing backup, retention or recovery policies;
 - using paid APIs, paid services, subscriptions or resources that incur charges;
 - accessing private accounts or using credentials beyond an already authorized scope;
 - sending messages, publishing, uploading customer data or making externally visible changes;
-- destructive operations, migrations, permission changes or irreversible actions;
+- deleting data, performing bulk changes, changing permissions or taking other destructive or irreversible actions;
 - placing live financial orders, transferring funds, changing leverage/margin settings or enabling live trading.
 
 For financial/crypto tasks, default to public market data, offline analysis and paper trading. Never request or store exchange secrets in these public repositories. Network restrictions in CI must be reported as environment limitations, not misrepresented as proof that an adapter is broken.
