@@ -530,6 +530,87 @@ try {
     Remove-Item -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Force
     Remove-Item -LiteralPath $tamperBackupRoot -Recurse -Force
 
+    # A v2 manifest backup with bytes that do not match its journal hash
+    # must be rejected before restoring any file or replacing the current manifest.
+    $manifestIntegrityBackupName = ".personal-ai-library-rollback-" + [guid]::NewGuid().ToString("N")
+    $manifestIntegrityBackupRoot = Join-Path $rollbackTarget $manifestIntegrityBackupName
+    New-Item -ItemType Directory -Path $manifestIntegrityBackupRoot | Out-Null
+    $manifestIntegrityFileBackup = Join-Path $manifestIntegrityBackupRoot "000001.bak"
+    $manifestIntegrityBackup = Join-Path $manifestIntegrityBackupRoot "manifest.bak"
+    Set-Content -LiteralPath $manifestIntegrityFileBackup -Value "old destination" -Encoding UTF8
+    Set-Content -LiteralPath $manifestIntegrityBackup -Value "tampered old manifest" -Encoding UTF8
+    Set-Content -LiteralPath $recoveryFirst -Value "current destination must remain" -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-manifest.json") -Value "current manifest must remain" -Encoding UTF8
+    $manifestIntegrityJournal = [ordered]@{
+        version = 2
+        backup_directory = $manifestIntegrityBackupName
+        manifest_existed = $true
+        manifest_backup_sha256 = ("0" * 64)
+        entries = @(
+            [ordered]@{
+                path = "sample-skill\SKILL.md"
+                existed = $true
+                backup = "000001.bak"
+                backup_sha256 = (Get-FileHash -LiteralPath $manifestIntegrityFileBackup -Algorithm SHA256).Hash.ToLowerInvariant()
+            }
+        )
+    } | ConvertTo-Json -Depth 8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Value $manifestIntegrityJournal -Encoding UTF8
+    $manifestIntegrityRejected = $false
+    try {
+        & (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget
+    }
+    catch {
+        if ($_.Exception.Message -match "manifest backup failed SHA256 verification") { $manifestIntegrityRejected = $true }
+        else { throw }
+    }
+    if (-not $manifestIntegrityRejected) { throw "Recovery accepted a modified transaction manifest backup." }
+    if ((Get-Content -LiteralPath $recoveryFirst -Raw).Trim() -ne "current destination must remain") {
+        throw "Recovery changed a destination before detecting a manifest backup hash mismatch."
+    }
+    if ((Get-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-manifest.json") -Raw).Trim() -ne "current manifest must remain") {
+        throw "Recovery replaced the current manifest before detecting a manifest backup hash mismatch."
+    }
+    Remove-Item -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Force
+    Remove-Item -LiteralPath $manifestIntegrityBackupRoot -Recurse -Force
+
+    # A missing v2 manifest backup must also fail before any destination changes.
+    $missingManifestBackupName = ".personal-ai-library-rollback-" + [guid]::NewGuid().ToString("N")
+    $missingManifestBackupRoot = Join-Path $rollbackTarget $missingManifestBackupName
+    New-Item -ItemType Directory -Path $missingManifestBackupRoot | Out-Null
+    $missingManifestFileBackup = Join-Path $missingManifestBackupRoot "000001.bak"
+    Set-Content -LiteralPath $missingManifestFileBackup -Value "old destination" -Encoding UTF8
+    Set-Content -LiteralPath $recoveryFirst -Value "current destination must remain after missing manifest backup" -Encoding UTF8
+    $missingManifestJournal = [ordered]@{
+        version = 2
+        backup_directory = $missingManifestBackupName
+        manifest_existed = $true
+        manifest_backup_sha256 = ("0" * 64)
+        entries = @(
+            [ordered]@{
+                path = "sample-skill\SKILL.md"
+                existed = $true
+                backup = "000001.bak"
+                backup_sha256 = (Get-FileHash -LiteralPath $missingManifestFileBackup -Algorithm SHA256).Hash.ToLowerInvariant()
+            }
+        )
+    } | ConvertTo-Json -Depth 8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Value $missingManifestJournal -Encoding UTF8
+    $missingManifestBackupRejected = $false
+    try {
+        & (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget
+    }
+    catch {
+        if ($_.Exception.Message -match "Transaction manifest backup is missing") { $missingManifestBackupRejected = $true }
+        else { throw }
+    }
+    if (-not $missingManifestBackupRejected) { throw "Recovery accepted a transaction with a missing manifest backup." }
+    if ((Get-Content -LiteralPath $recoveryFirst -Raw).Trim() -ne "current destination must remain after missing manifest backup") {
+        throw "Recovery changed a destination before detecting a missing manifest backup."
+    }
+    Remove-Item -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Force
+    Remove-Item -LiteralPath $missingManifestBackupRoot -Recurse -Force
+
     # A malicious manifest path must stop the installer before touching outside files.
     Set-Content -LiteralPath $outsideFile -Value "must remain" -Encoding UTF8
     $maliciousManifest = [ordered]@{
@@ -591,7 +672,7 @@ try {
         }
     }
 
-    Write-Host "Installer tests passed: copy, reinstall, user-file preservation, force-update, stale-file cleanup, exception recovery, forced-process-termination recovery, backup preflight and integrity checks, concurrent-run locking and manifest path validation."
+    Write-Host "Installer tests passed: copy, reinstall, user-file preservation, force-update, stale-file cleanup, exception recovery, forced-process-termination recovery, file and manifest backup preflight and integrity checks, concurrent-run locking and manifest path validation."
 }
 finally {
     if (Test-Path -LiteralPath $sourceLinkedDir) {
