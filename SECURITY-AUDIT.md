@@ -75,3 +75,11 @@ Reviewed the seven connector Skills introduced in PR #38:
 - PR #64 passed all six required PR checks on head `71e157e656e4d361dbd540ef1a9a87fb63578ca6`. Merge commit `d95e231a755a56b1f2ba1682ece6b60499673085` has a GitHub-verified signature. Post-merge validation run [46655692978](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46655692978) completed successfully.
 - PR #65 subsequently merged the same production-approval policy and regression test onto `main`; its post-merge validation run [46655749397](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46655749397) also completed successfully. The current default branch contains the policy and test.
 - This remains a policy/instruction and regression-test control; no live production service, database, firewall, key or backup configuration was modified.
+
+
+## Shared integration approval alignment — 2026-12-01
+
+- The cross-repository operating procedure in `INTEGRATION/AI-AGENT-WORKFLOW.md` now explicitly requires immediate, action-specific approval for production deployments/configuration changes, critical-service stop/restart, firewall/routing/network exposure and remote-access controls, cryptographic keys/certificates/signing identities/trust registries, database/data migrations, and backup/retention/recovery policy changes.
+- The approval request must identify the target, environment, scope and material consequences, including downtime, data loss, access lockout or inability to recover.
+- `tests/test_high_impact_approval_policy.py` now checks that the shared integration workflow contains these categories as well as the per-Skill and root `AGENTS.md` policies.
+- This is an instruction-level control with repository regression coverage; no external connector, production service, network rule, key, database or backup configuration was changed.
