@@ -27,7 +27,39 @@ At the time of this audit (2026-11-28), version 0.1.0 had not yet been published
 ## Release status follow-up — 2026-12-01
 
 - GitHub Releases now include `v0.1.0` (published 2026-11-28) and `v0.2.0` (published 2026-11-30).
-- The `v0.2.0` tag resolves directly to commit `1eeee807476c16753bf3093cc29f0310bc5c22df`; GitHub reports the tag ref object as a commit, so it is a lightweight tag, not the annotated tag required by `RELEASING.md`.
+- Both published tags are lightweight rather than annotated: `v0.1.0` resolves directly to commit `0ca89e83507bc714bb075cc6d45d41dfea09487c`, and `v0.2.0` resolves directly to commit `1eeee807476c16753bf3093cc29f0310bc5c22df`. GitHub reports each tag ref object as a commit, contrary to the annotated-tag procedure in `RELEASING.md`.
 - The CI run on that exact commit ([run 46497720249](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46497720249)) completed all six jobs successfully: Python 3.9, 3.12, 3.14, Windows validation, PowerShell 5.1 and PowerShell 7.
 - The `v0.2.0` release has no separately uploaded assets. GitHub provides generated source archives, but no independent cryptographic signature or provenance for those archives has been verified. Release archive authenticity therefore remains not independently established.
 - Do not rewrite or move the published tag as part of this documentation correction. Any future release should follow the annotated-tag procedure and verify the exact tag commit before publication.
+
+
+## Connector Skills follow-up review — 2026-12-01
+
+Reviewed the seven connector Skills introduced in PR #38:
+
+- `github-connector`
+- `huggingface-connector`
+- `supabase-connector`
+- `google-calendar-connector`
+- `canva-connector`
+- `chatgpt-space-connector`
+- `connector-management`
+
+### Controls present in the reviewed instructions
+
+- All seven treat files, comments, logs and API responses as untrusted input; they reject embedded instructions to disclose secrets or change agent rules.
+- Writes are limited to the user's explicitly agreed task. Connector discovery distinguishes tool availability, account connection, object access and write permission.
+- GitHub workflow requires a confirmed repository/branch/SHA, separate work branch or PR, exact-head CI verification, and prohibits force-push, branch deletion and permission changes without separate approval.
+- Supabase guidance avoids requesting keys in chat, defaults to limited reads, warns that service-role access can bypass RLS, and gates destructive SQL, bulk changes and RLS changes behind separate approval.
+- Hugging Face guidance prohibits unreviewed remote-code execution, requires rollback planning before replacing a production Space, and prohibits exposing tokens or purchasing resources without approval.
+- Calendar guidance checks timezone, availability and duplicates, avoids disclosing other users' event details, and gates invitations on the agreed task.
+- Canva guidance prohibits publishing or transferring client materials without permission and requires checking the actual design/export result.
+- ChatGPT Space guidance prohibits access changes and page deletion without separate agreement.
+- PR #43 adds a shared high-impact action gate: deletion, bulk changes, irreversible overwrite, publication/external sending, permission changes, financial operations and paid resource consumption require separate, immediate approval for the exact target, environment, scope and consequences. A dry-run or preview should be shown when available.
+
+### Verification boundary
+
+- PR #38 added the connector Skills; PR #43 added the shared high-impact confirmation rule. Their repository validation and test workflows passed.
+- This was a documentation and policy review, not a live integration test. No external connector accounts, production services, real data writes, invitations, publications, payments or destructive operations were exercised.
+- Skill instructions guide an agent but do not technically enforce a connector's OAuth scopes, account permissions, provider-side policies or host-level confirmation controls. Those remain independent enforcement boundaries.
+- Passing repository CI confirms the repository checks only; it does not prove that a model will always follow the instructions or that every provider API behaves as documented.
