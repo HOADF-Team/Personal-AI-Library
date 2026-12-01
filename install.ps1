@@ -1,6 +1,8 @@
 param(
     [switch]$Force,
     [int]$TestFailAfterChanges = 0,
+    [int]$TestPauseAfterChanges = 0,
+    [string]$TestPauseMarkerPath = "",
     [string]$TargetRoot = (Join-Path $HOME ".agents\skills")
 )
 
@@ -75,6 +77,16 @@ try {
 function Get-FileHashValue {
     param([string]$Path)
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+
+function Invoke-TestPauseIfRequested {
+    if ($TestPauseAfterChanges -gt 0 -and $transactionChanges -ge $TestPauseAfterChanges) {
+        if ([string]::IsNullOrWhiteSpace($TestPauseMarkerPath)) {
+            throw "TestPauseMarkerPath is required when TestPauseAfterChanges is used."
+        }
+        [System.IO.File]::WriteAllText($TestPauseMarkerPath, "installer paused for forced-termination test")
+        while ($true) { Start-Sleep -Milliseconds 200 }
+    }
 }
 
 function Get-SafeTargetPath {
@@ -492,6 +504,7 @@ foreach ($folder in $validSkillFolders) {
             $copiedCount++
             $transactionChanges++
             if ($TestFailAfterChanges -gt 0 -and $transactionChanges -ge $TestFailAfterChanges) { throw "Injected installer failure for recovery testing." }
+            Invoke-TestPauseIfRequested
         }
         $managedFiles[$relativePath] = $sourceHash
     }
