@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  checks: read
 
 jobs:
   validate-release-tag:
@@ -52,3 +53,50 @@ jobs:
           fi
 
           echo "Validated annotated release tag ${tag_name} at ${tag_commit}"
+
+      - name: Require merged commit and all required checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          tag_commit="$(git rev-parse "${GITHUB_REF}^{commit}")"
+          git fetch --no-tags origin main
+          main_commit="$(git rev-parse FETCH_HEAD)"
+          if ! git merge-base --is-ancestor "${tag_commit}" "${main_commit}"; then
+            echo "Release tag must point to a commit already merged into main" >&2
+            exit 1
+          fi
+
+          check_runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${tag_commit}/check-runs?per_page=100")"
+          required_checks=(
+            "validate (3.9, ubuntu-22.04)"
+            "validate (3.12, ubuntu-latest)"
+            "validate (3.14, ubuntu-latest)"
+            "validate-windows"
+            "install-windows (powershell)"
+            "install-windows (pwsh)"
+          )
+
+          for check_name in "${required_checks[@]}"; do
+            result="$(printf '%s' "${check_runs}" | jq -r --arg name "${check_name}" '
+              [.check_runs[] | select(.name == $name)]
+              | if length == 0 then "MISSING"
+                else max_by(.started_at) | [.status, (.conclusion // "")] | @tsv
+                end
+            ')"
+
+            if [[ "${result}" == "MISSING" ]]; then
+              echo "Required check is missing on tagged commit: ${check_name}" >&2
+              exit 1
+            fi
+
+            IFS=\t' read -r status conclusion <<< "${result}"
+            if [[ "${status}" != "completed" || "${conclusion}" != "success" ]]; then
+              echo "Required check did not succeed on tagged commit: ${check_name} (${status}/${conclusion})" >&2
+              exit 1
+            fi
+          done
+
+          echo "All six required checks succeeded on merged commit ${tag_commit}"
