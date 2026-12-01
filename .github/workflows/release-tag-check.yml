@@ -82,7 +82,7 @@ jobs:
 
           for check_name in "${required_checks[@]}"; do
             result="$(printf '%s' "${check_runs}" | jq -c --arg name "${check_name}" '
-              [.check_runs[] | select(.name == $name and .app.id == 15368)]
+              [.[] | select(.name == $name and .app.id == 15368)]
               | if length == 0 then "MISSING"
                 else max_by(.created_at) | {status, conclusion}
                 end
