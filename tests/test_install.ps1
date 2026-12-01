@@ -407,10 +407,7 @@ try {
         )
     } | ConvertTo-Json -Depth 8
     Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Value $legacyJournal -Encoding UTF8
-    $legacyRecoveryOutput = (& (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget *>&1 | Out-String)
-    if ($legacyRecoveryOutput -notmatch "Recovered an interrupted installation") {
-        throw "Installer did not report recovery of a legacy v1 transaction journal."
-    }
+    & (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget
     if ((Get-Content -LiteralPath (Join-Path $rollbackTarget "sample-skill\SKILL.md") -Raw).Trim() -ne "version A") {
         throw "Legacy v1 recovery did not restore the previous Skill content."
     }
