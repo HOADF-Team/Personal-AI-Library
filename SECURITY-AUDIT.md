@@ -31,6 +31,7 @@ At the time of this audit (2026-11-28), version 0.1.0 had not yet been published
 - The CI run on that exact commit ([run 46497720249](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46497720249)) completed all six jobs successfully: Python 3.9, 3.12, 3.14, Windows validation, PowerShell 5.1 and PowerShell 7.
 - The `v0.2.0` release has no separately uploaded assets. GitHub provides generated source archives, but no independent cryptographic signature or provenance for those archives has been verified. Release archive authenticity therefore remains not independently established.
 - Do not rewrite or move the published tag as part of this documentation correction. Any future release should follow the annotated-tag procedure and verify the exact tag commit before publication.
+- PR #46 adds `.github/workflows/release-tag-check.yml` for future `v*` tag pushes. It rejects lightweight tags, non-`vMAJOR.MINOR.PATCH` names, tag/checkout commit mismatches and a tag that does not match `VERSION`. The workflow does not rewrite existing tags, publish releases, verify pre-tag CI status or cryptographically attest release archives; it has not yet been exercised because no new release tag has been created.
 
 
 ## Connector Skills follow-up review — 2026-12-01
