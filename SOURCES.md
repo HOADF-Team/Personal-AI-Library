@@ -94,6 +94,7 @@ https://github.com/openai/skills
 - Подготовка и сценарии работы чат-бота, требования к webhook: https://dev.max.ru/docs/chatbots/bots-coding/prepare
 - История изменений MAX Bot API: https://dev.max.ru/docs-api/changelog-api/
 - Официальная OpenAPI schema: https://github.com/max-messenger/api-schema/blob/main/schema.yaml
+- MAX Bot API — объект `Update`: https://dev.max.ru/docs-api/objects/Update/
 - Создание webhook-подписки: https://dev.max.ru/docs-api/methods/POST/subscriptions
 
 ### Telegram
