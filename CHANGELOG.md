@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — development
+## 0.2.0 — 2026-11-30 (published)
 
 - Add seven connector workflow skills and bilingual catalog entries.
 - Preserve existing skill manifests. Add explicit links to shared connector guidance and clarify empty results, pagination and SQL safety. Live service verification is separate from structural CI; Supabase connectivity and a read-only SELECT 1 verified. GitHub read/write verified on the development branch; Hugging Face authentication, Calendar listing, Canva search and Space listing verified. Other write operations and token savings remain unverified.
