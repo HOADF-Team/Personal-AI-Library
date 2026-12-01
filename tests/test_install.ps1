@@ -512,7 +512,7 @@ try {
         }
     }
 
-    Write-Host "Installer tests passed: copy, reinstall, user-file preservation, force-update, stale-file cleanup, interrupted-update recovery, concurrent-run locking and manifest path validation."
+    Write-Host "Installer tests passed: copy, reinstall, user-file preservation, force-update, stale-file cleanup, exception recovery, forced-process-termination recovery, backup preflight and integrity checks, concurrent-run locking and manifest path validation."
 }
 finally {
     if (Test-Path -LiteralPath $sourceLinkedDir) {
