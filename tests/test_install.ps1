@@ -407,7 +407,7 @@ try {
         )
     } | ConvertTo-Json -Depth 8
     Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Value $legacyJournal -Encoding UTF8
-    $legacyRecoveryOutput = (& (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget 2>&1 | Out-String)
+    $legacyRecoveryOutput = (& (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget *>&1 | Out-String)
     if ($legacyRecoveryOutput -notmatch "Recovered an interrupted installation") {
         throw "Installer did not report recovery of a legacy v1 transaction journal."
     }
