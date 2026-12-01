@@ -379,6 +379,51 @@ try {
     }
     if (Test-Path -LiteralPath $crashMarker) { Remove-Item -LiteralPath $crashMarker -Force }
 
+    # A legacy v1 transaction journal (without SHA256 fields) remains
+    # recoverable, including its previous manifest and files removed by the
+    # interrupted update.
+    $legacyBackupName = ".personal-ai-library-rollback-" + [guid]::NewGuid().ToString("N")
+    $legacyBackupRoot = Join-Path $rollbackTarget $legacyBackupName
+    New-Item -ItemType Directory -Path $legacyBackupRoot | Out-Null
+    $legacySkillBackup = Join-Path $legacyBackupRoot "000001.bak"
+    $legacyManifestBackup = Join-Path $legacyBackupRoot "manifest.bak"
+    Set-Content -LiteralPath $legacySkillBackup -Value "version A" -Encoding UTF8
+    $legacySkillHash = (Get-FileHash -LiteralPath $legacySkillBackup -Algorithm SHA256).Hash.ToLowerInvariant()
+    $legacyManifest = [ordered]@{
+        version = 1
+        files = [ordered]@{ "sample-skill\SKILL.md" = $legacySkillHash }
+    } | ConvertTo-Json -Depth 5
+    Set-Content -LiteralPath $legacyManifestBackup -Value $legacyManifest -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget "sample-skill\SKILL.md") -Value "partially updated content" -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget "sample-skill\new.md") -Value "introduced by interrupted update" -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-manifest.json") -Value "damaged current manifest" -Encoding UTF8
+    $legacyJournal = [ordered]@{
+        version = 1
+        backup_directory = $legacyBackupName
+        manifest_existed = $true
+        entries = @(
+            [ordered]@{ path = "sample-skill\SKILL.md"; existed = $true; backup = "000001.bak" },
+            [ordered]@{ path = "sample-skill\new.md"; existed = $false; backup = $null }
+        )
+    } | ConvertTo-Json -Depth 8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Value $legacyJournal -Encoding UTF8
+    $legacyRecoveryOutput = (& (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget 2>&1 | Out-String)
+    if ($legacyRecoveryOutput -notmatch "Recovered an interrupted installation") {
+        throw "Installer did not report recovery of a legacy v1 transaction journal."
+    }
+    if ((Get-Content -LiteralPath (Join-Path $rollbackTarget "sample-skill\SKILL.md") -Raw).Trim() -ne "version A") {
+        throw "Legacy v1 recovery did not restore the previous Skill content."
+    }
+    if (Test-Path -LiteralPath (Join-Path $rollbackTarget "sample-skill\new.md")) {
+        throw "Legacy v1 recovery did not remove a file introduced by the interrupted update."
+    }
+    if (Test-Path -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json")) {
+        throw "Legacy v1 recovery left its transaction journal behind."
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-manifest.json") -PathType Leaf)) {
+        throw "Legacy v1 recovery did not restore and retain the previous manifest."
+    }
+
     # Recovery must preflight every v2 backup before restoring the first file.
     $recoveryFirst = Join-Path $rollbackTarget "sample-skill\SKILL.md"
     $recoverySecond = Join-Path $rollbackTarget "sample-skill\legacy.md"
@@ -672,7 +717,7 @@ try {
         }
     }
 
-    Write-Host "Installer tests passed: copy, reinstall, user-file preservation, force-update, stale-file cleanup, exception recovery, forced-process-termination recovery, file and manifest backup preflight and integrity checks, concurrent-run locking and manifest path validation."
+    Write-Host "Installer tests passed: copy, reinstall, user-file preservation, force-update, stale-file cleanup, exception recovery, forced-process-termination recovery, legacy v1 recovery, file and manifest backup preflight and integrity checks, concurrent-run locking and manifest path validation."
 }
 finally {
     if (Test-Path -LiteralPath $sourceLinkedDir) {
