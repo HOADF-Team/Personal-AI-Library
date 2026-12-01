@@ -14,6 +14,7 @@ The earlier review covered 25 Skills, 24 reference documents, catalogs, installe
 ## Remaining limitations
 
 - Direct update rejection and successful PR merge were tested; destructive branch deletion and force-push attempts were not performed.
+- The installer rejects observed symlinks/junctions and serializes concurrent installer runs, but it uses path-based filesystem operations. Resistance to an adversarial process swapping filesystem entries between validation and use has not been established or tested.
 - Secret scanning, Dependabot and code scanning alert inventories were not accessible through the connector. Pattern searches do not establish that the entire Git history is secret-free.
 - External services and every Skill have not been tested in production. Prompt-injection fixtures do not prove model resistance.
 - Release archive authenticity verification is not independently established.
