@@ -149,7 +149,7 @@ function Restore-InterruptedTransaction {
         throw "Refusing to read a linked transaction journal: $transactionPath"
     }
     $journal = Get-Content -LiteralPath $transactionPath -Raw | ConvertFrom-Json
-    if (($journal.version -isnot [int]) -or
+    if ((($journal.version -isnot [int]) -and ($journal.version -isnot [long])) -or
         ($journal.version -notin @(1, 2)) -or
         [string]$journal.backup_directory -notmatch '^\.personal-ai-library-rollback-[a-fA-F0-9]{32}$' -or
         $journal.manifest_existed -isnot [bool] -or
