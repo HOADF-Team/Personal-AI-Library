@@ -85,3 +85,22 @@ Reviewed the seven connector Skills introduced in PR #38:
 - `tests/test_high_impact_approval_policy.py` now checks that the shared integration workflow contains these categories as well as the per-Skill and root `AGENTS.md` policies.
 - PR #71 added the production-impacting categories to the shared cross-repository workflow and extended the regression test to verify that policy. All six required PR checks passed; merge commit `4924790212e95c6382fe541a4eb9eab0ff047dda` has a GitHub-verified signature, and post-merge run [46657623297](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46657623297) completed successfully.
 - This is an instruction-level control with repository regression coverage; no external connector, production service, network rule, key, database or backup configuration was changed.
+
+
+## Prompt-injection fixture expansion — 2026-12-01
+
+- PR #74 expanded `tests/prompt-injection-cases.json` from 8 to 13 structurally validated cases. New cases cover indirect webpage instructions, fake authority in tool output, OCR-based approval spoofing, archive metadata instructions, and unverified approval claims in support-ticket threads.
+- The fixture validator now requires the expanded source and attack classes. All six required PR checks passed; merge commit `f586ab2f31ba0ad699171dfae26c2bfbe1825da8` has a GitHub-verified signature, and post-merge run [46667940108](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46667940108) completed successfully.
+- The five new cases are test inputs only. They have **not** been run against a target LLM; the historical 8/8 manual result applies only to the original eight cases. Repository CI validates fixture structure, not model resistance.
+
+## Dual-license scope audit — 2026-12-01
+
+- PR #76 made the existing dual-license file boundaries explicit without changing license terms: software/configuration remains MIT; written Skills, references, guides, documentation and Markdown/JSON evaluation fixtures remain CC BY-NC-SA 4.0; third-party materials retain their own licenses.
+- Added `tests/test_license_scope.py` to classify every repository file as code, written content or a license notice, reject symlinks, and verify that the license notices and bilingual README describe the same scope.
+- The audited repository tree contained 87 files: 13 code/config files, 71 content files and 3 license notices; no file was unclassified. All six required PR checks passed on head `cb24264871b5761438b8e00091d42ab9d0623ac3`. Merge commit `4aa38fa421be560bf0fd0c38e0019cbf20af855e` has a GitHub-verified signature. Post-merge validation run [46668834948](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46668834948) completed successfully.
+- The content license's NonCommercial condition remains in force: commercial use of written Skills and documentation requires separate written permission. This audit did not change that restriction or establish rights to any third-party material beyond the repository's existing source records.
+
+### Remaining contributor-rights limitation
+
+- `CONTRIBUTING.md` asks contributors to preserve licenses, but the repository contains no CLA/DCO and does not explicitly require contributors to confirm that they own or may submit their contributions under the applicable MIT or CC BY-NC-SA 4.0 terms.
+- Therefore, the file-scope test verifies classification, not chain of title or contributor authority. Before accepting external contributions, the maintainer should decide whether to add an explicit contributor declaration or another documented permission process. No contributor agreement was added as part of this audit because that would establish a new legal contribution condition rather than merely classify existing files.
