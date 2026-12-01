@@ -419,6 +419,83 @@ try {
     Remove-Item -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Force
     Remove-Item -LiteralPath $preflightBackupRoot -Recurse -Force
 
+    # Case-insensitive Windows aliases must not let two entries restore
+    # the same destination under different spellings.
+    $aliasBackupOne = Join-Path $tamperBackupRoot "000001.bak"
+    $aliasBackupTwo = Join-Path $tamperBackupRoot "000002.bak"
+    New-Item -ItemType Directory -Path $tamperBackupRoot -Force | Out-Null
+    Set-Content -LiteralPath $aliasBackupOne -Value "alias backup one" -Encoding UTF8
+    Set-Content -LiteralPath $aliasBackupTwo -Value "alias backup two" -Encoding UTF8
+    $aliasJournal = [ordered]@{
+        version = 2
+        backup_directory = $tamperBackupName
+        manifest_existed = $false
+        manifest_backup_sha256 = $null
+        entries = @(
+            [ordered]@{
+                path = "sample-skill\SKILL.md"
+                existed = $true
+                backup = "000001.bak"
+                backup_sha256 = (Get-FileHash -LiteralPath $aliasBackupOne -Algorithm SHA256).Hash.ToLowerInvariant()
+            },
+            [ordered]@{
+                path = "SAMPLE-SKILL/skill.md"
+                existed = $true
+                backup = "000002.bak"
+                backup_sha256 = (Get-FileHash -LiteralPath $aliasBackupTwo -Algorithm SHA256).Hash.ToLowerInvariant()
+            }
+        )
+    } | ConvertTo-Json -Depth 8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Value $aliasJournal -Encoding UTF8
+    $aliasRejected = $false
+    try {
+        & (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget
+    }
+    catch {
+        if ($_.Exception.Message -match "Duplicate destination path") { $aliasRejected = $true }
+        else { throw }
+    }
+    if (-not $aliasRejected) { throw "Recovery accepted two differently spelled entries for the same Windows destination." }
+    if ((Get-Content -LiteralPath $recoveryFirst -Raw).Trim() -ne "current first") {
+        throw "Recovery changed a destination before rejecting aliased journal paths."
+    }
+    Remove-Item -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Force
+    Remove-Item -LiteralPath $tamperBackupRoot -Recurse -Force
+
+    # Empty path components are ambiguous on Windows and are rejected.
+    $emptyComponentBackupName = ".personal-ai-library-rollback-" + [guid]::NewGuid().ToString("N")
+    $emptyComponentBackupRoot = Join-Path $rollbackTarget $emptyComponentBackupName
+    New-Item -ItemType Directory -Path $emptyComponentBackupRoot | Out-Null
+    $emptyComponentJournal = [ordered]@{
+        version = 2
+        backup_directory = $emptyComponentBackupName
+        manifest_existed = $false
+        manifest_backup_sha256 = $null
+        entries = @(
+            [ordered]@{
+                path = "sample-skill//SKILL.md"
+                existed = $false
+                backup = $null
+                backup_sha256 = $null
+            }
+        )
+    } | ConvertTo-Json -Depth 8
+    Set-Content -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Value $emptyComponentJournal -Encoding UTF8
+    $emptyComponentRejected = $false
+    try {
+        & (Join-Path $versionA "install.ps1") -TargetRoot $rollbackTarget
+    }
+    catch {
+        if ($_.Exception.Message -match "Invalid managed path") { $emptyComponentRejected = $true }
+        else { throw }
+    }
+    if (-not $emptyComponentRejected) { throw "Recovery accepted a path with an empty component." }
+    if ((Get-Content -LiteralPath $recoveryFirst -Raw).Trim() -ne "current first") {
+        throw "Recovery changed a destination before rejecting an ambiguous path."
+    }
+    Remove-Item -LiteralPath (Join-Path $rollbackTarget ".personal-ai-library-transaction.json") -Force
+    Remove-Item -LiteralPath $emptyComponentBackupRoot -Recurse -Force
+
     # A v2 backup whose bytes no longer match the journal hash is rejected
     # before any destination is modified.
     $tamperBackupName = ".personal-ai-library-rollback-" + [guid]::NewGuid().ToString("N")
