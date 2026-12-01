@@ -1,5 +1,6 @@
 from pathlib import Path
 import unittest
+from typing import Optional
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +20,7 @@ ROOT_CONTENT = {
 ROOT_CODE = {"install.ps1", "validate_skills.py", "VERSION"}
 
 
-def license_scope(relative_path: str) -> str | None:
+def license_scope(relative_path: str) -> Optional[str]:
     path = Path(relative_path)
     parts = path.parts
 
