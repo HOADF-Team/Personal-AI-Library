@@ -32,7 +32,7 @@ At the time of this audit (2026-11-28), version 0.1.0 had not yet been published
 - The CI run on that exact commit ([run 46497720249](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46497720249)) completed all six jobs successfully: Python 3.9, 3.12, 3.14, Windows validation, PowerShell 5.1 and PowerShell 7.
 - The `v0.2.0` release has no separately uploaded assets. GitHub provides generated source archives, but no independent cryptographic signature or provenance for those archives has been verified. Release archive authenticity therefore remains not independently established.
 - Do not rewrite or move the published tag as part of this documentation correction. Any future release should follow the annotated-tag procedure and verify the exact tag commit before publication.
-- PR #46 adds `.github/workflows/release-tag-check.yml` for future `v*` tag pushes. It rejects lightweight tags, non-`vMAJOR.MINOR.PATCH` names, tag/checkout commit mismatches and a tag that does not match `VERSION`. The workflow does not rewrite existing tags, publish releases, verify pre-tag CI status or cryptographically attest release archives; it has not yet been exercised because no new release tag has been created.
+- PR #46 adds `.github/workflows/release-tag-check.yml` for future `v*` tag pushes. PR #53 strengthens it: the tag must point to an annotated SemVer tag matching `VERSION`, its commit must already be an ancestor of `main`, and all six required check contexts must have a latest successful run on that exact SHA from GitHub Actions integration ID `15368`. The workflow paginates check-run results to avoid missing older/newer runs after repeated reruns. The six required context names mirror the active `Protect main` ruleset as inspected on 2026-12-01. The workflow does not rewrite existing tags, publish releases, configure tag immutability or cryptographically attest release archives. It has not yet been exercised by a new release-tag push.
 
 
 ## Connector Skills follow-up review — 2026-12-01
@@ -57,11 +57,20 @@ Reviewed the seven connector Skills introduced in PR #38:
 - Calendar guidance checks timezone, availability and duplicates, avoids disclosing other users' event details, and gates invitations on the agreed task.
 - Canva guidance prohibits publishing or transferring client materials without permission and requires checking the actual design/export result.
 - ChatGPT Space guidance prohibits access changes and page deletion without separate agreement.
-- PR #43 adds a shared high-impact action gate: deletion, bulk changes, irreversible overwrite, publication/external sending, permission changes, financial operations and paid resource consumption require separate, immediate approval for the exact target, environment, scope and consequences. A dry-run or preview should be shown when available.
+- PR #43 adds a shared high-impact action gate to connector-management. PR #52 extends the same rule to all 32 Skills and root `AGENTS.md`: deletion, bulk or irreversible changes, publication/external sending, permission changes, financial operations and paid resource consumption require separate, immediate approval for the exact target, environment, scope, content or amount and consequences. A dry-run or preview should be shown when available; material scope changes require renewed approval.
 
 ### Verification boundary
 
-- PR #38 added the connector Skills; PR #43 added the shared high-impact confirmation rule. Their repository validation and test workflows passed.
+- PR #38 added the connector Skills; PR #43 added the connector-level high-impact confirmation rule; PR #52 applied the common gate to all 32 Skills and root `AGENTS.md`. The six required CI contexts passed on PR #52 head `6c06aa6070ab6544a2de05f4e9ee0990c3743b77`; post-merge run [46652553985](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46652553985) completed successfully on merge commit `b3db40babea3edc7d142542075db1069abfd3de8`.
 - This was a documentation and policy review, not a live integration test. No external connector accounts, production services, real data writes, invitations, publications, payments or destructive operations were exercised.
 - Skill instructions guide an agent but do not technically enforce a connector's OAuth scopes, account permissions, provider-side policies or host-level confirmation controls. Those remain independent enforcement boundaries.
 - Passing repository CI confirms the repository checks only; it does not prove that a model will always follow the instructions or that every provider API behaves as documented.
+
+
+## Library-wide high-impact action approval — 2026-12-01
+
+- Review found that the stronger separate-approval rule was present in the connector-management Skill and integration workflow but was not stated consistently in the other Skills.
+- PR #52 added one common rule to all 32 `skills/*/SKILL.md` files and root `AGENTS.md`.
+- The rule requires a distinct, immediate confirmation before deletion, bulk or irreversible changes, publication/external sending, permission changes, financial operations or paid resource consumption. Confirmation must identify the exact target/recipient, environment, scope, content or amount and material consequences. A preview/dry-run should be shown where available; changed scope requires renewed approval.
+- All six required CI contexts passed on the exact PR head. Post-merge validation completed successfully on `b3db40babea3edc7d142542075db1069abfd3de8`.
+- This remains an instruction-level control. It does not technically block an agent or connector from performing an operation; enforcement still depends on runtime confirmation UI, connector scopes, provider permissions and agent behavior. Existing narrower prohibitions in individual Skills (for example, no order placement) remain in force.
