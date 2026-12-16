@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add four creative workflow skills proposed in issue #80: AI product visuals, product infographics, AI video production and creative portfolio workflow. Structural and scenario validation pending.
+- Add four creative workflow skills proposed in issue #80: AI product visuals, product infographics, AI video production and creative portfolio workflow. Structural CI passed; four manual planning scenarios passed. Actual media generation and independent agent evaluation remain unverified.
 
 - Harden installer transaction recovery and backup verification; tighten prompt-injection fixture schema validation (PRs #79 and #78, merged).
 - In PR #81 (draft): review 32 skills, streamline 24 workflows, and record regression evidence in `docs/ROADMAP.md`. Token savings and independent agent behavior comparisons remain unverified.
