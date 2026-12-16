@@ -49,3 +49,5 @@
 
 - CI выявил отсутствие docs/ROADMAP.md в области лицензии; исправлены LICENSE-CONTENT и tests/test_license_scope.py (`bbaa7f5`, `2ccf4a0`). [Повторный CI](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/49735466579) успешен.
 - Проверены ещё 8 навыков: crypto-market-analysis, trading-bot-audit, product-marketing, seo-audit, business-kwork изменены; crypto-futures-risk, marketing-copywriting, crypto-security оставлены без изменений. Всего проверено 24/32, изменено 19. Финальный CI и оценка токенов ожидают.
+
+- Последние 8 навыков проверены: research-fact-checking, marketplace-listings, google-sheets, documents-office, product-images изменены; google-calendar-connector, canva-connector, chatgpt-space-connector без изменений. Всего 32/32 проверены, 24 изменены. L03: финальная регрессия ожидает; L04: измерения не выполнены.
