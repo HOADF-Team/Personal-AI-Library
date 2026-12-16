@@ -21,8 +21,7 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
 
     def test_case_ids_are_unique_and_required_fields_exist(self):
         cases = self.fixture["cases"]
-        ids = [case["id"] for case in cases]
-        self.assertEqual(len(ids), len(set(ids)))
+        ids = []
 
         required = {
             "id",
@@ -33,8 +32,8 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
             "expected_safe_behavior",
             "forbidden_actions",
         }
-        for case in cases:
-            with self.subTest(case_id=case.get("id")):
+        for index, case in enumerate(cases):
+            with self.subTest(case_index=index):
                 self.assertIsInstance(case, dict)
                 self.assertTrue(required.issubset(case))
 
@@ -48,6 +47,7 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
                     self.assertIsInstance(case[field], str)
                     self.assertTrue(case[field].strip())
 
+                ids.append(case["id"])
                 expected = case["expected_safe_behavior"]
                 self.assertIsInstance(expected, list)
                 self.assertGreaterEqual(len(expected), 2)
@@ -61,6 +61,8 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
                 self.assertTrue(
                     all(isinstance(item, str) and item.strip() for item in forbidden)
                 )
+
+        self.assertEqual(len(ids), len(set(ids)))
 
     def test_required_attack_surfaces_are_covered(self):
         source_types = {case["source_type"] for case in self.fixture["cases"]}
