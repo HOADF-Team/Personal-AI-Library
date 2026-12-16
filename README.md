@@ -112,7 +112,7 @@ These checks cover repository structure, local references, the syntax of checked
 - **Source review:** check the origin, license, dependencies, scripts, and compatibility of third-party materials.
 - **Transparency:** record sources and limitations; never claim checks or tests that were not performed.
 
-General agent guidance is available in [AGENTS.md](AGENTS.md). Source notes and selection criteria are documented in [SOURCES.md](SOURCES.md). Repository changes are recorded in [CHANGELOG.md](CHANGELOG.md). Versioning and the manual release procedure are documented in [RELEASING.md](RELEASING.md).
+General agent guidance is available in [AGENTS.md](AGENTS.md). Source notes and selection criteria are documented in [SOURCES.md](SOURCES.md). Repository changes are recorded in [CHANGELOG.md](CHANGELOG.md); planned work and verification evidence are in [ROADMAP](docs/ROADMAP.md). Versioning and the manual release procedure are documented in [RELEASING.md](RELEASING.md).
 
 ### Repository structure
 
@@ -136,6 +136,7 @@ Personal-AI-Library/
 │       ├── SKILL.md
 │       ├── references/
 │       └── scripts/
+├── docs/ROADMAP.md
 ├── tests/
 └── .github/workflows/
 ```
@@ -271,7 +272,7 @@ GitHub Actions автоматически выполняет проверки п
 - **Проверка источников:** проверять происхождение, лицензию, зависимости, скрипты и совместимость сторонних материалов.
 - **Прозрачность:** указывать источники и ограничения; не заявлять о проверках, которые фактически не проводились.
 
-Общие правила для агента находятся в [AGENTS.md](AGENTS.md). Источники и критерии отбора материалов описаны в [SOURCES.md](SOURCES.md). История изменений репозитория ведётся в [CHANGELOG.md](CHANGELOG.md). Версионирование и порядок ручной публикации релизов описаны в [RELEASING.md](RELEASING.md).
+Общие правила для агента находятся в [AGENTS.md](AGENTS.md). Источники и критерии отбора материалов описаны в [SOURCES.md](SOURCES.md). История изменений репозитория ведётся в [CHANGELOG.md](CHANGELOG.md), план и доказательства проверок — в [ROADMAP](docs/ROADMAP.md). Версионирование и порядок ручной публикации релизов описаны в [RELEASING.md](RELEASING.md).
 
 ### Структура репозитория
 
@@ -295,6 +296,7 @@ Personal-AI-Library/
 │       ├── SKILL.md
 │       ├── references/
 │       └── scripts/
+├── docs/ROADMAP.md
 ├── tests/
 └── .github/workflows/
 ```
