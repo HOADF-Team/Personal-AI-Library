@@ -46,3 +46,6 @@
 - Ветка синхронизирована с main (`6c263597`); черновой [PR #81](https://github.com/HOADF-Team/Personal-AI-Library/pull/81).
 - Проверены ещё 8 навыков: web-development (-64, `9c18bd6`), automation-vps (-72, `7337584`), telegram-bots (-42, `b769c40`), max-bots (-173, `cce552f`), github-portfolio (-48, `7b7f47c`), social-media (-40, `916eb21`); content-planning и crypto-research без изменений.
 - Всего проверено 16/32, изменено 14, сокращение 668 символов. Финальный CI и оценка токенов ожидают.
+
+- CI выявил отсутствие docs/ROADMAP.md в области лицензии; исправлены LICENSE-CONTENT и tests/test_license_scope.py (`bbaa7f5`, `2ccf4a0`). [Повторный CI](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/49735466579) успешен.
+- Проверены ещё 8 навыков: crypto-market-analysis, trading-bot-audit, product-marketing, seo-audit, business-kwork изменены; crypto-futures-risk, marketing-copywriting, crypto-security оставлены без изменений. Всего проверено 24/32, изменено 19. Финальный CI и оценка токенов ожидают.
