@@ -31,6 +31,12 @@ Copyable opt-in / Готовая фраза для добровольного р
 
 На русском: определить навык и версию, воспроизвести проблему на синтетическом примере, проверить дубликаты, обезличить отчёт, получить разрешение на публикацию, зарегистрировать замечание и проверить исправление. Если проблем нет, не создавать пустых Issues.
 
+## Useful PASS reports / Полезные положительные отзывы
+
+For a successful application, report only new practical evidence in an existing matching feedback issue (for example #37), subject to the same sanitization and explicit publication approval rules. Include skill/version, task, actual check/result and limitations; avoid repetitive empty PASS reports.
+
+При успешном применении добавляй только новые практические доказательства в подходящее существующее обращение (например #37), соблюдая те же правила обезличивания и явного разрешения на публикацию. Укажи навык/версию, задачу, фактическую проверку/результат и ограничения; не дублируй пустые PASS-отзывы.
+
 ## Report fields / Поля отчёта
 
 Skill and version; agent/environment (non-sensitive); expected behavior; observed behavior; minimal reproduction; evidence and uncertainty; impact; proposed fix. Token or time comparisons are optional and must be measured under comparable conditions.
