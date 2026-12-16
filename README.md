@@ -4,7 +4,7 @@
 
 Personal AI Library helps an AI coding agent move from a broad request to a structured workflow: investigation, code review, debugging, development, deployment, research, or document preparation. Instead of rebuilding the same process for every project, the agent can select a relevant skill and load its supporting references when needed.
 
-> **Current collection:** 36 skills. **Current version:** `0.2.0` (latest published release: `v0.2.0`). The collection is actively maintained. A documented workflow is not a guarantee that it has been tested in every project, environment, or service configuration.
+> **Development collection:** 36 skills. **Latest published release:** `v0.2.0` (32 skills). The collection is actively maintained. A documented workflow is not a guarantee that it has been tested in every project, environment, or service configuration.
 
 **Languages:** [English](#english) | [Русский](#русский)
 
@@ -170,7 +170,7 @@ Read the license files for the exact scope and conditions. Third-party materials
 
 Она помогает ИИ-агенту переходить от общей задачи к конкретному порядку действий: исследованию, аудиту кода, отладке, разработке, развёртыванию, анализу информации или подготовке документов. Вместо того чтобы каждый раз собирать процесс с нуля, агент выбирает подходящий навык и при необходимости читает дополнительные материалы.
 
-> **Текущая коллекция:** 36 навыка. **Текущая версия:** `0.2.0` (последний опубликованный релиз: `v0.2.0`). Библиотека развивается. Наличие инструкции не означает, что описанный процесс проверен на всех проектах, системах и конфигурациях сервисов.
+> **Коллекция в разработке:** 36 навыков. **Последний опубликованный релиз:** `v0.2.0` (32 навыка). Библиотека развивается. Наличие инструкции не означает, что описанный процесс проверен на всех проектах, системах и конфигурациях сервисов.
 
 ### Что входит в библиотеку
 
@@ -184,7 +184,7 @@ Read the license files for the exact scope and conditions. Third-party materials
 
 ### Направления библиотеки
 
-Сейчас в библиотеке 36 навыка по семи направлениям (включая коннекторы; живой доступ требует отдельных разрешений):
+Сейчас в библиотеке 36 навыков по семи направлениям (включая коннекторы; живой доступ требует отдельных разрешений):
 
 | Направление | Примеры задач |
 |---|---|
