@@ -4,8 +4,8 @@
 
 | ID | Задача | Приоритет | Статус |
 |---|---|---|---|
-| L01 | Проверить PR [#79](https://github.com/HOADF-Team/Personal-AI-Library/pull/79): восстановление установщика | Высокий | Повторный CI PASS, слияние ожидает |
-| L02 | Проверить PR [#78](https://github.com/HOADF-Team/Personal-AI-Library/pull/78): валидация защитных тестов | Высокий | Повторный CI PASS, слияние ожидает |
+| L01 | Проверить PR [#79](https://github.com/HOADF-Team/Personal-AI-Library/pull/79): восстановление установщика | Высокий | Закрыто — CI PASS, merged |
+| L02 | Проверить PR [#78](https://github.com/HOADF-Team/Personal-AI-Library/pull/78): валидация защитных тестов | Высокий | Закрыто — CI PASS, merged |
 | L03 | Аудит 32 навыков: дубли, выборочная загрузка, повторные проверки, краткие отчёты | Высокий | В работе |
 | L04 | Сравнить базовый режим без навыков, v0.2.0 и оптимизированную версию на одинаковых задачах; качество, безопасность, токены, вызовы инструментов, время | Высокий | Ожидает |
 | L05 | Рассмотреть AI Product Visuals, Product Infographics, AI Video Production, Creative Portfolio Workflow из [#80](https://github.com/HOADF-Team/Personal-AI-Library/issues/80); проверить пересечения, реализовать самостоятельные навыки или расширения | Средний | Ожидает |
@@ -26,4 +26,6 @@
 
 - Повторный CI L01: [6/6 PASS](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/49729882939).
 - Повторный CI L02: [6/6 PASS](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/49729863430).
-- L03 начата; слияние L01/L02 отдельно после завершения ревью.
+- L03 начата.
+- L02 объединена с main: `b2ac771841bc5ac79b8cc653636991cad224df92`.
+- L01 синхронизирована с main: `9a0f2162ac6ec27f14c4093f65f764ac64371520`; [CI 6/6 PASS](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/49733182325); объединена с main: `a9d94648008f67a0c631cd8885dd97c0ef286e16`. Защита ветки сохранена.
