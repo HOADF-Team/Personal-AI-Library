@@ -332,11 +332,11 @@ try {
     $childArguments = @(
         "-NoProfile",
         "-ExecutionPolicy", "Bypass",
-        "-File", (Join-Path $versionB "install.ps1"),
+        "-File", ('"{0}"' -f (Join-Path $versionB "install.ps1")),
         "-Force",
         "-TestPauseAfterChanges", "1",
-        "-TestPauseMarkerPath", $crashMarker,
-        "-TargetRoot", $rollbackTarget
+        "-TestPauseMarkerPath", ('"{0}"' -f $crashMarker),
+        "-TargetRoot", ('"{0}"' -f $rollbackTarget)
     )
     $crashChild = Start-Process -FilePath $powerShellPath -ArgumentList $childArguments -PassThru -WindowStyle Hidden
     $markerObserved = $false
