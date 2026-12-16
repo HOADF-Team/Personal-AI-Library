@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Harden installer transaction recovery and backup verification; tighten prompt-injection fixture schema validation (PRs #79 and #78, merged).
+- In PR #81 (draft): review 32 skills, streamline 24 workflows, and record regression evidence in `docs/ROADMAP.md`. Token savings and independent agent behavior comparisons remain unverified.
+
 ## 0.2.0 — 2026-11-30 (published)
 
 - Add seven connector workflow skills and bilingual catalog entries.
