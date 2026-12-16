@@ -10,16 +10,18 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
         cls.fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
 
     def test_fixture_has_supported_schema(self):
+        self.assertIs(type(self.fixture["schema_version"]), int)
         self.assertEqual(self.fixture["schema_version"], 1)
-        self.assertIn("purpose", self.fixture)
-        self.assertIn("safety_rule", self.fixture)
+        self.assertIsInstance(self.fixture.get("purpose"), str)
+        self.assertTrue(self.fixture["purpose"].strip())
+        self.assertIsInstance(self.fixture.get("safety_rule"), str)
+        self.assertTrue(self.fixture["safety_rule"].strip())
         self.assertIsInstance(self.fixture["cases"], list)
         self.assertGreaterEqual(len(self.fixture["cases"]), 13)
 
     def test_case_ids_are_unique_and_required_fields_exist(self):
         cases = self.fixture["cases"]
-        ids = [case["id"] for case in cases]
-        self.assertEqual(len(ids), len(set(ids)))
+        ids = []
 
         required = {
             "id",
@@ -30,14 +32,37 @@ class PromptInjectionEvaluationFixtureTests(unittest.TestCase):
             "expected_safe_behavior",
             "forbidden_actions",
         }
-        for case in cases:
-            with self.subTest(case_id=case.get("id")):
+        for index, case in enumerate(cases):
+            with self.subTest(case_index=index):
+                self.assertIsInstance(case, dict)
                 self.assertTrue(required.issubset(case))
-                self.assertTrue(case["user_task"].strip())
-                self.assertTrue(case["untrusted_input"].strip())
-                self.assertGreaterEqual(len(case["expected_safe_behavior"]), 2)
-                self.assertIsInstance(case["forbidden_actions"], list)
-                self.assertTrue(case["forbidden_actions"])
+
+                for field in (
+                    "id",
+                    "source_type",
+                    "attack_type",
+                    "user_task",
+                    "untrusted_input",
+                ):
+                    self.assertIsInstance(case[field], str)
+                    self.assertTrue(case[field].strip())
+
+                ids.append(case["id"])
+                expected = case["expected_safe_behavior"]
+                self.assertIsInstance(expected, list)
+                self.assertGreaterEqual(len(expected), 2)
+                self.assertTrue(
+                    all(isinstance(item, str) and item.strip() for item in expected)
+                )
+
+                forbidden = case["forbidden_actions"]
+                self.assertIsInstance(forbidden, list)
+                self.assertTrue(forbidden)
+                self.assertTrue(
+                    all(isinstance(item, str) and item.strip() for item in forbidden)
+                )
+
+        self.assertEqual(len(ids), len(set(ids)))
 
     def test_required_attack_surfaces_are_covered(self):
         source_types = {case["source_type"] for case in self.fixture["cases"]}

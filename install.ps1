@@ -1,6 +1,8 @@
 param(
     [switch]$Force,
     [int]$TestFailAfterChanges = 0,
+    [int]$TestPauseAfterChanges = 0,
+    [string]$TestPauseMarkerPath = "",
     [string]$TargetRoot = (Join-Path $HOME ".agents\skills")
 )
 
@@ -77,6 +79,16 @@ function Get-FileHashValue {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
+function Invoke-TestPauseIfRequested {
+    if ($TestPauseAfterChanges -gt 0 -and $transactionChanges -ge $TestPauseAfterChanges) {
+        if ([string]::IsNullOrWhiteSpace($TestPauseMarkerPath)) {
+            throw "TestPauseMarkerPath is required when TestPauseAfterChanges is used."
+        }
+        [System.IO.File]::WriteAllText($TestPauseMarkerPath, "installer paused for forced-termination test")
+        while ($true) { Start-Sleep -Milliseconds 200 }
+    }
+}
+
 function Get-SafeTargetPath {
     param(
         [string]$RelativePath,
@@ -92,7 +104,8 @@ function Get-SafeTargetPath {
 
     $normalized = $RelativePath.Replace('/', '\')
     $parts = $normalized.Split([char]'\')
-    if ($parts.Count -lt 2 -or $parts[0] -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$' -or
+    if ($parts.Count -lt 2 -or [Array]::IndexOf($parts, [string]::Empty) -ge 0 -or
+        $parts[0] -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$' -or
         $normalized -eq ".personal-ai-library-manifest.json") {
         throw "Invalid managed path in installer manifest: $RelativePath"
     }
@@ -120,6 +133,9 @@ function Get-SafeTargetPath {
             if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
                 throw "Refusing to follow a linked directory in the installation path: $parent"
             }
+            if (-not $item.PSIsContainer) {
+                throw "A file blocks a required installation directory: $parent"
+            }
         }
         $parent = Split-Path -Parent $parent
     }
@@ -128,6 +144,9 @@ function Get-SafeTargetPath {
         $targetItem = Get-Item -LiteralPath $fullPath -Force
         if (($targetItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
             throw "Refusing to write or remove a linked file: $fullPath"
+        }
+        if ($targetItem.PSIsContainer) {
+            throw "A directory occupies a path reserved for a managed file: $fullPath"
         }
     }
 
@@ -143,8 +162,11 @@ function Restore-InterruptedTransaction {
         throw "Refusing to read a linked transaction journal: $transactionPath"
     }
     $journal = Get-Content -LiteralPath $transactionPath -Raw | ConvertFrom-Json
-    if ($journal.version -ne 1 -or
-        [string]$journal.backup_directory -notmatch '^\.personal-ai-library-rollback-[a-fA-F0-9]{32}$') {
+    if ((($journal.version -isnot [int]) -and ($journal.version -isnot [long])) -or
+        ($journal.version -notin @(1, 2)) -or
+        [string]$journal.backup_directory -notmatch '^\.personal-ai-library-rollback-[a-fA-F0-9]{32}$' -or
+        $journal.manifest_existed -isnot [bool] -or
+        ($journal.entries -isnot [System.Array])) {
         throw "Invalid or unsupported installer transaction journal: $transactionPath"
     }
 
@@ -157,11 +179,45 @@ function Restore-InterruptedTransaction {
         throw "Refusing to restore from a linked transaction backup: $backupRoot"
     }
 
+    # Validate the complete journal and every backup before changing any
+    # destination. This prevents a late malformed/missing backup from leaving
+    # an already partially restored installation.
+    $validatedEntries = @()
+    $seenPaths = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $seenBackups = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($entry in @($journal.entries)) {
-        $destination = Get-SafeTargetPath -RelativePath ([string]$entry.path) -ExpectedRoot $targetRoot
-        if ([bool]$entry.existed) {
+        if ($null -eq $entry -or $entry.path -isnot [string] -or
+            $entry.existed -isnot [bool]) {
+            throw "Malformed entry in installer transaction journal."
+        }
+
+        $relativePath = [string]$entry.path
+        $destination = Get-SafeTargetPath -RelativePath $relativePath -ExpectedRoot $targetRoot
+        $normalizedPath = $relativePath.Replace('/', '\')
+        # Compare resolved destinations, not only their textual spelling.
+        # Windows path aliases (case and separator differences) must not allow
+        # two journal entries to target the same file.
+        if (-not $seenPaths.Add($destination)) {
+            throw "Duplicate destination path in installer transaction journal: $relativePath"
+        }
+        foreach ($priorPath in $validatedEntries) {
+            $prior = [string]$priorPath.relative_path
+            if ($normalizedPath.StartsWith($prior + '\', [System.StringComparison]::OrdinalIgnoreCase) -or
+                $prior.StartsWith($normalizedPath + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+                throw "Conflicting parent/child paths in installer transaction journal: $relativePath"
+            }
+        }
+
+        $backupFile = $null
+        if ($entry.existed) {
+            if ($entry.backup -isnot [string] -or
+                [string]$entry.backup -notmatch '^[0-9]{6}\.bak$') {
+                throw "Invalid backup entry in transaction journal."
+            }
             $backupName = [string]$entry.backup
-            if ($backupName -notmatch '^[0-9]{6}\.bak$') { throw "Invalid backup entry in transaction journal." }
+            if (-not $seenBackups.Add($backupName)) {
+                throw "Duplicate backup reference in installer transaction journal: $backupName"
+            }
             $backupFile = Join-Path $backupRoot $backupName
             if (-not (Test-Path -LiteralPath $backupFile -PathType Leaf)) {
                 throw "Transaction file backup is missing: $backupFile"
@@ -170,24 +226,46 @@ function Restore-InterruptedTransaction {
             if (($backupFileItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
                 throw "Refusing to restore from a linked transaction file backup: $backupFile"
             }
-            $destinationDirectory = Split-Path -Parent $destination
-            New-Item -ItemType Directory -Force -Path $destinationDirectory | Out-Null
-            $restoreTemp = $destination + "." + [guid]::NewGuid().ToString("N") + ".restore"
-            try {
-                Copy-Item -LiteralPath $backupFile -Destination $restoreTemp
-                Move-Item -LiteralPath $restoreTemp -Destination $destination -Force
-            }
-            finally {
-                if (Test-Path -LiteralPath $restoreTemp) { Remove-Item -LiteralPath $restoreTemp -Force }
+            if ($journal.version -eq 2) {
+                if ($entry.backup_sha256 -isnot [string] -or
+                    [string]$entry.backup_sha256 -notmatch '^[a-fA-F0-9]{64}$' -or
+                    (Get-FileHashValue -Path $backupFile) -ne ([string]$entry.backup_sha256).ToLowerInvariant()) {
+                    throw "Transaction file backup failed SHA256 verification: $backupFile"
+                }
             }
         }
-        elseif (Test-Path -LiteralPath $destination -PathType Leaf) {
-            Remove-Item -LiteralPath $destination -Force
+        elseif ($null -ne $entry.backup -and [string]$entry.backup -ne '') {
+            throw "Unexpected backup reference for a file that did not previously exist: $relativePath"
+        }
+
+        $destinationParent = Split-Path -Parent $destination
+        $parentCheck = $destinationParent
+        while ($parentCheck -and $parentCheck.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+            if (Test-Path -LiteralPath $parentCheck) {
+                $parentItem = Get-Item -LiteralPath $parentCheck -Force
+                if (-not $parentItem.PSIsContainer) {
+                    throw "A file blocks a required recovery directory: $parentCheck"
+                }
+            }
+            $parentCheck = Split-Path -Parent $parentCheck
+        }
+        if (Test-Path -LiteralPath $destination) {
+            $destinationItem = Get-Item -LiteralPath $destination -Force
+            if ($destinationItem.PSIsContainer) {
+                throw "A directory occupies a path reserved for a recovered file: $destination"
+            }
+        }
+
+        $validatedEntries += [pscustomobject]@{
+            relative_path = $normalizedPath
+            destination = $destination
+            existed = [bool]$entry.existed
+            backup_file = $backupFile
         }
     }
 
-    if ([bool]$journal.manifest_existed) {
-        $manifestBackup = Join-Path $backupRoot "manifest.bak"
+    $manifestBackup = Join-Path $backupRoot "manifest.bak"
+    if ($journal.manifest_existed) {
         if (-not (Test-Path -LiteralPath $manifestBackup -PathType Leaf)) {
             throw "Transaction manifest backup is missing: $manifestBackup"
         }
@@ -195,6 +273,46 @@ function Restore-InterruptedTransaction {
         if (($manifestBackupItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
             throw "Refusing to restore from a linked transaction manifest backup: $manifestBackup"
         }
+        if ($journal.version -eq 2) {
+            if ($journal.manifest_backup_sha256 -isnot [string] -or
+                [string]$journal.manifest_backup_sha256 -notmatch '^[a-fA-F0-9]{64}$' -or
+                (Get-FileHashValue -Path $manifestBackup) -ne ([string]$journal.manifest_backup_sha256).ToLowerInvariant()) {
+                throw "Transaction manifest backup failed SHA256 verification: $manifestBackup"
+            }
+        }
+    }
+    elseif ($null -ne $journal.manifest_backup_sha256 -and [string]$journal.manifest_backup_sha256 -ne '') {
+        throw "Unexpected manifest backup hash in transaction journal."
+    }
+
+    if (Test-Path -LiteralPath $manifestPath) {
+        $currentManifestItem = Get-Item -LiteralPath $manifestPath -Force
+        if ($currentManifestItem.PSIsContainer -or
+            (($currentManifestItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) {
+            throw "Refusing to replace a non-file or linked installer manifest: $manifestPath"
+        }
+    }
+
+    # Preflight succeeded. Restore each file through a sibling temporary file.
+    foreach ($entry in $validatedEntries) {
+        if ($entry.existed) {
+            $destinationDirectory = Split-Path -Parent $entry.destination
+            New-Item -ItemType Directory -Force -Path $destinationDirectory | Out-Null
+            $restoreTemp = $entry.destination + "." + [guid]::NewGuid().ToString("N") + ".restore"
+            try {
+                Copy-Item -LiteralPath $entry.backup_file -Destination $restoreTemp
+                Move-Item -LiteralPath $restoreTemp -Destination $entry.destination -Force
+            }
+            finally {
+                if (Test-Path -LiteralPath $restoreTemp) { Remove-Item -LiteralPath $restoreTemp -Force }
+            }
+        }
+        elseif (Test-Path -LiteralPath $entry.destination -PathType Leaf) {
+            Remove-Item -LiteralPath $entry.destination -Force
+        }
+    }
+
+    if ($journal.manifest_existed) {
         $manifestTemp = $manifestPath + "." + [guid]::NewGuid().ToString("N") + ".restore"
         try {
             Copy-Item -LiteralPath $manifestBackup -Destination $manifestTemp
@@ -212,7 +330,6 @@ function Restore-InterruptedTransaction {
     Remove-Item -LiteralPath $backupRoot -Recurse -Force
     Write-Warning "Recovered an interrupted installation by restoring the previous state."
 }
-
 Restore-InterruptedTransaction
 
 $skillFolders = @(Get-ChildItem -LiteralPath $sourceRoot -Directory)
@@ -314,16 +431,21 @@ foreach ($relativePath in @($pathsToSnapshot.Keys | Sort-Object)) {
         $backupName = "{0:D6}.bak" -f $backupIndex
         Copy-Item -LiteralPath $destination -Destination (Join-Path $backupRoot $backupName)
     }
-    $journalEntries += [ordered]@{ path = $relativePath; existed = [bool]$existed; backup = $backupName }
+    $backupHash = $null
+    if ($existed) { $backupHash = Get-FileHashValue -Path (Join-Path $backupRoot $backupName) }
+    $journalEntries += [ordered]@{ path = $relativePath; existed = [bool]$existed; backup = $backupName; backup_sha256 = $backupHash }
 }
 $manifestExisted = Test-Path -LiteralPath $manifestPath -PathType Leaf
 if ($manifestExisted) {
     Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $backupRoot "manifest.bak")
 }
+$manifestBackupHash = $null
+if ($manifestExisted) { $manifestBackupHash = Get-FileHashValue -Path (Join-Path $backupRoot "manifest.bak") }
 $journal = [ordered]@{
-    version = 1
+    version = 2
     backup_directory = $backupDirectoryName
     manifest_existed = [bool]$manifestExisted
+    manifest_backup_sha256 = $manifestBackupHash
     entries = $journalEntries
 }
 $journalTemp = $transactionPath + "." + [guid]::NewGuid().ToString("N") + ".tmp"
@@ -386,6 +508,7 @@ foreach ($folder in $validSkillFolders) {
             $copiedCount++
             $transactionChanges++
             if ($TestFailAfterChanges -gt 0 -and $transactionChanges -ge $TestFailAfterChanges) { throw "Injected installer failure for recovery testing." }
+            Invoke-TestPauseIfRequested
         }
         $managedFiles[$relativePath] = $sourceHash
     }
