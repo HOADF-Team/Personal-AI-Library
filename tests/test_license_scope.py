@@ -28,7 +28,7 @@ def license_scope(relative_path: str) -> Optional[str]:
         return "notice"
     if relative_path in ROOT_CODE:
         return "code"
-    if relative_path in ROOT_CONTENT:
+    if relative_path in ROOT_CONTENT or relative_path == "docs/ROADMAP.md":
         return "content"
     if parts[:2] == (".github", "workflows"):
         return "code"
@@ -109,6 +109,7 @@ class LicenseScopeTests(unittest.TestCase):
             "RELEASING.md",
             "SECURITY-AUDIT.md",
             "INTEGRATION/**/*.md",
+            "docs/ROADMAP.md",
             "tests/**/*.md",
             "tests/**/*.json",
             ".github/ISSUE_TEMPLATE/**/*.md",
