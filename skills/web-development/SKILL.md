@@ -25,7 +25,7 @@ description: "Создание, исправление и развитие са�
 12. Для GitHub Pages учитывай статический характер хостинга: серверную логику размещай отдельно.
 
 ## Локальная методика
-Для project sites и публикации используй [github-pages-static-site.md](references/github-pages-static-site.md). Перед изменениями выясняй фактическую схему сборки и публикации.
+Для project sites и публикации используй [github-pages-static-site.md](references/github-pages-static-site.md). 
 
 ## Подтверждение действий с высоким воздействием
 

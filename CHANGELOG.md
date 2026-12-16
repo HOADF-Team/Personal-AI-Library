@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — prepared, not yet published
+
+- Add four creative workflow skills proposed in issue #80: AI product visuals, product infographics, AI video production and creative portfolio workflow. Structural CI passed; four manual planning scenarios passed. Actual media generation and independent agent evaluation remain unverified.
+
+- Harden installer transaction recovery and backup verification; tighten prompt-injection fixture schema validation (PRs #79 and #78, merged).
+- In PR #81: review 32 skills, streamline 24 workflows, and record regression evidence in `docs/ROADMAP.md`. Preserve explicit full traceback review, backup before bulk spreadsheet writes, and SEO evidence tracking. Token savings and independent agent behavior comparisons remain unverified.
+
 ## 0.2.0 — 2026-11-30 (published)
 
 - Add seven connector workflow skills and bilingual catalog entries.

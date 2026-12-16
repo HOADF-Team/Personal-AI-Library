@@ -24,7 +24,7 @@ description: Ведение GitHub-профиля и портфолио, офо�
 11. Перед force-push или переписыванием истории оцени влияние на collaborators, forks и automation; получи явное согласование, если затрагивается общая работа. После очистки проверь текущую ветку и доступные артефакты на повторное раскрытие.
 
 ## Локальная методика
-Перед оформлением README, демо и релиза используй [repository-presentation-checklist.md](references/repository-presentation-checklist.md). Не приписывай проекту неподтверждённые функции.
+Перед оформлением README, демо и релиза используй [repository-presentation-checklist.md](references/repository-presentation-checklist.md).
 
 ## Подтверждение действий с высоким воздействием
 

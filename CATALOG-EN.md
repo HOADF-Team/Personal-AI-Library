@@ -1,6 +1,6 @@
 # Skills Catalog
 
-**Current collection: 32 skills**
+**Current collection: 36 skills**
 
 Status meanings:
 - **Ready** — the skill has been created and its structure has been validated.
@@ -54,6 +54,10 @@ Status meanings:
 |---|---|---|
 | product-images | Product photo processing; background-removal mask quality control | Ready |
 | marketplace-listings | Product cards and listings; listing content template | Ready |
+| ai-product-visuals | AI product scenes with identity checks | Ready |
+| product-infographics | Product card series, typography and verified claims | Ready |
+| ai-video-production | Short AI video planning, production and review | Ready |
+| creative-portfolio-workflow | Creative project versions, approvals and publication | Ready |
 
 ## Spreadsheets and documents
 
@@ -78,6 +82,6 @@ Status meanings:
 
 Do not add skills just to increase the count. First verify that a proposed skill solves a distinct task better than the existing instructions. Do not copy third-party skills without reviewing their licenses, resources, scripts, and dependencies.
 
-The current collection contains 32 skills (25 ready, 7 requiring external integration). Sources and selection notes are documented in `SOURCES.md`.
+The current collection contains 36 skills (29 ready, 7 requiring external integration). Sources and selection notes are documented in `SOURCES.md`.
 
 [Back to README](README.md)
