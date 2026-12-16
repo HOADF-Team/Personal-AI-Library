@@ -42,3 +42,7 @@
 - supabase-connector: 2838 → 2921, `c09439b`; исключён лишний SELECT 1.
 - server-security: 10931 → 11028, `7e1895b`; повторное использование диагностики.
 - Итого 8 навыков изменены, чистое сокращение 229 символов. Токены не измерены, CI не подтверждён.
+
+- Ветка синхронизирована с main (`6c263597`); черновой [PR #81](https://github.com/HOADF-Team/Personal-AI-Library/pull/81).
+- Проверены ещё 8 навыков: web-development (-64, `9c18bd6`), automation-vps (-72, `7337584`), telegram-bots (-42, `b769c40`), max-bots (-173, `cce552f`), github-portfolio (-48, `7b7f47c`), social-media (-40, `916eb21`); content-planning и crypto-research без изменений.
+- Всего проверено 16/32, изменено 14, сокращение 668 символов. Финальный CI и оценка токенов ожидают.
