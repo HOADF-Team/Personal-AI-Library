@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — prepared, not yet published
 
 - Add four creative workflow skills proposed in issue #80: AI product visuals, product infographics, AI video production and creative portfolio workflow. Structural CI passed; four manual planning scenarios passed. Actual media generation and independent agent evaluation remain unverified.
 
