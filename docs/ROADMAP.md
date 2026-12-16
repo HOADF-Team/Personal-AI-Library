@@ -19,3 +19,7 @@
 - L01: head `8e0d426c776f2de73316664b8dcdfe7b8c930ef9`, [CI](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46680700016): 6/6 success. PR draft; проверить передачу путей с пробелами через Start-Process -ArgumentList.
 - L02: head `af8a03b3977e34c883f3730208a29744484963aa`, [CI](https://github.com/HOADF-Team/Personal-AI-Library/actions/runs/46670013582): 6/6 success. case.get вызывается до проверки типа case; malformed fixture вызывает ошибку вместо явной проверки. CI проверяет структуру фикстур, не устойчивость модели.
 - Объединение не выполнялось.
+
+## Исправления
+- L01: `aeec5a2a531250cdab3276004ef74d310aae0b73` — кавычки вокруг путей дочернего процесса. Повторный CI требуется.
+- L02: `816598a7756fb3097e1bea7fdef4f049a7f0a8e2` — проверка типа до доступа к идентификатору, уникальность после валидации. Повторный CI требуется.
